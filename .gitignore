@@ -1,2 +1,13 @@
 .DS_Store
 **/.DS_Store
+
+# Hardware / mechanical source files must never be published with the website.
+hardware/
+*.blend
+*.blend1
+*.blend2
+*.stl
+*.step
+*.stp
+*.f3d
+*.wrl
