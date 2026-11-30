@@ -1,11 +1,34 @@
 <!doctype html>
 <html lang="cs">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Produkt | InovaSole</title>
-
-    <!--  FAVICONY - první svg (preferované), .ico se nelinkuje aby se stránka načetla rychleji, pro starší prohlížeče je ponechána v kořenovém adresáři  -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prototyp SoleSens: FSR matice 16×8 a BLE | InovaSole</title>
+    <meta
+      name="description"
+      content="Jak funguje chytrá vložka SoleSens: FSR matice 16×8, 128 adresovatelných bodů v návrhu, pět tlakových zón v datech a aplikace s tlakovou mapou."
+    />
+    <link rel="canonical" href="https://inovasole.com/produkt.html" />
+    <meta name="theme-color" content="#1E2128" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:site_name" content="InovaSole" />
+    <meta property="og:title" content="Prototyp SoleSens: FSR matice 16×8 a BLE | InovaSole" />
+    <meta
+      property="og:description"
+      content="FSR matice 16×8, 128 adresovatelných bodů v návrhu, pět tlakových zón v datech a aplikace s tlakovou mapou."
+    />
+    <meta property="og:url" content="https://inovasole.com/produkt.html" />
+    <meta property="og:image" content="https://inovasole.com/assets/models/insole-poster.png" />
+    <meta property="og:image:width" content="900" />
+    <meta property="og:image:height" content="707" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Prototyp SoleSens: FSR matice 16×8 a BLE | InovaSole" />
+    <meta
+      name="twitter:description"
+      content="Jak funguje chytrá vložka SoleSens: FSR matice 16×8 a tlaková mapa v aplikaci."
+    />
+    <meta name="twitter:image" content="https://inovasole.com/assets/models/insole-poster.png" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
@@ -13,127 +36,643 @@
     <meta name="apple-mobile-web-app-title" content="InovaSole" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
 
-    <link rel="stylesheet" href="css stranky.css" />
+    <link rel="preload" href="assets/fonts/InovaSole-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/InovaSole-Light.woff2" as="font" type="font/woff2" crossorigin />
 
-    <script src="JAVASCRIPT NOW.js" defer></script>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
 
+    <script type="module" src="js/nav.js"></script>
+    <script type="module" src="js/reveal.js"></script>
   </head>
-  <body id="bg">
-    <header>
-      <nav class="horni-lista">
-        <div id="menu" class="visible">
-          <a href="index.html" class="nav-odkaz-domu">Domů</a>
-          <a href="o-nas.html" class="produkt">O nás</a>
-          <a href="produkt.html" class="produkt active">Produkt</a>
-          <a href="Sole Sens team.html" class="team">Team</a>
-          <a href="kontakt.html" class="produkt">Kontakt</a>
-        </div>
-      </nav>
-      <div style="display: flex; justify-content: flex-end">
-        <header class="navbar">
-          <button class="hamburger" id="hamburger" aria-label="Otevřít navigaci">
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-        </header>
 
-        <nav class="mobilni-menu" role="navigation" aria-label="Hlavní navigace">
+  <body id="top" data-page="prototype">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Přeskočit na obsah</a>
 
-          <ul class="mobile-nav">
-            <li><a href="index.html">Domů</a></li>
-            <li><a href="o-nas.html" class="active">O nás</a></li>
-            <li><a href="produkt.html" class="nav-active">Produkt</a></li>
-            <li><a href="Sole Sens team.html">Team</a></li>
-            <li><a href="kontakt.html">kontakt</a></li>
-          </ul>
-
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="wordmark" href="index.html" aria-label="InovaSole">
+          Inova<span>Sole</span><span class="wordmark__dot" aria-hidden="true"></span>
+        </a>
+        <nav class="site-nav" aria-label="Hlavní navigace">
+          <a href="index.html" data-i18n="nav.home">Domů</a>
+          <a href="o-nas.html" data-i18n="nav.about">O nás</a>
+          <a href="produkt.html" aria-current="page" data-i18n="nav.prototype">Prototyp</a>
+          <a href="tym.html" data-i18n="nav.team">Tým</a>
+          <a href="kontakt.html" data-i18n="nav.contact">Kontakt</a>
         </nav>
-
+        <div class="lang-switch lang-switch--desktop" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-lang="cs" aria-pressed="true">CS</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otevřít navigaci">
+          <span class="menu-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
       </div>
     </header>
 
-    <article>
-      <div class="kont">
-        <h1 class="nadpis">Produkt</h1>
-        <div class="product-container">
-          <p class="p-intro">
-            SoleSens je inteligentní běžecká vložka, která propojuje senzory,
-            ergonomii a přehledná data v jedné tenké vrstvě.
-          </p>
-
-          <div class="product-highlight">
-            Sleduje váš došlap, kadenci i délku kroku a pomáhá přesně zjistit,
-            kde se zlepšit bez zbytečného rizika
-            <span class="zvyrazneni">zranění</span>.
-          </div>
-
-          <div class="feature-cards">
-            <div class="feature-card">
-              <h3>Chytré senzory</h3>
-              <p>
-                Detailně sledují tlak na patu, střed a špičku každého kroku.
-              </p>
-            </div>
-            <div class="feature-card">
-              <h3>Aplikace v reálném čase</h3>
-              <p>
-                Ukazuje heatmapy, grafy a jasná doporučení během i po tréninku.
-              </p>
-            </div>
-            <div class="feature-card">
-              <h3>Pohodlný design</h3>
-              <p>
-                Ultra tenká a flexibilní vložka sedí v běžecké botě bez
-                kompromisů.
-              </p>
-            </div>
-          </div>
-
-          <h2 class="section-title">Jak to funguje?</h2>
-          <p class="p-text2">
-            Senzory snímají rozložení tlaku a polohu nohy v každém kroku. Data
-            jsou přenášena do aplikace, kde se přemění na srozumitelné informace
-            a doporučení.
-          </p>
-
-          <h2 class="section-title">Co získáte?</h2>
-          <ul class="layers-list">
-            <li>
-              <strong>Akční metriky: </strong>Okamžitě vidíte, kde je problém a
-              jak ho opravit.
-            </li>
-            <li>
-              <strong>Efektivnější trénink: </strong>Lepší technika vede k
-              rychlejšímu a
-              <span class="zvyrazneni">bezpečnějšímu</span> zlepšení.
-            </li>
-            <li>
-              <strong>Prevence zranění: </strong>Snižujete přetížení kolen,
-              kyčlí a Achillovky.
-            </li>
-          </ul>
+    <div class="mobile-menu" id="mobile-menu" hidden inert>
+      <nav class="mobile-menu__nav" aria-label="Mobilní navigace">
+        <a href="index.html"><span>01</span><span data-i18n="nav.home">Domů</span></a>
+        <a href="o-nas.html"><span>02</span><span data-i18n="nav.about">O nás</span></a>
+        <a href="produkt.html" aria-current="page"><span>03</span><span data-i18n="nav.prototype">Prototyp</span></a>
+        <a href="tym.html"><span>04</span><span data-i18n="nav.team">Tým</span></a>
+        <a href="kontakt.html"><span>05</span><span data-i18n="nav.contact">Kontakt</span></a>
+      </nav>
+      <div class="mobile-menu__foot">
+        <a class="mobile-menu__mail" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
+        <div class="lang-switch" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-lang="cs" aria-pressed="true">CS</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
       </div>
-    </article>
+    </div>
 
-    <footer>
-      <div class="ohraniceni">
-        <p>
-          <strong>Adresa: </strong>Ostrava, Česká republika <br />
-          <strong>Kontakt: </strong>
-          <a
-            href="mailto:contact@inovasole.com"
-            style="text-decoration: none; color: inherit"
-            >contact@inovasole.com</a
-          >
-          <br />
-        </p>
-        <div style="margin-top: 20px; font-size: 0.9em; opacity: 0.7">
-          <p>
-            ©2026 InovaSole. Všechna práva vyhrazena.
-            <a href="#" style="color: inherit">↑</a>
+    <main id="main">
+      <!-- Prototype hero -->
+      <section class="page-hero" aria-labelledby="proto-title">
+        <div class="container">
+          <p class="chapter page-hero__chapter">
+            <span class="chapter__index">02</span>
+            <span class="chapter__tick" aria-hidden="true"></span>
+            <span class="chapter__label" data-i18n="proto.chapter">PROTOTYP</span>
           </p>
+
+          <div class="proto-hero__grid">
+            <div class="proto-hero__main">
+              <h1 class="t-display--xl" id="proto-title">
+                <span class="t-line">SOLE</span>
+                <span class="t-line mark mark--inline">SENS</span>
+              </h1>
+              <p class="page-hero__lead t-lead" data-i18n="proto.lead">
+                Chytrá vložka, která mění tlak pod chodidlem na data. Tenká, ohebná a bez kabelu.
+              </p>
+            </div>
+
+            <figure class="proto-hero__visual">
+              <img
+                src="assets/images/insole-exploded-1100.webp"
+                srcset="assets/images/insole-exploded-560.webp 560w, assets/images/insole-exploded-1100.webp 1100w"
+                sizes="(max-width: 767px) 100vw, 45vw"
+                width="1060"
+                height="578"
+                loading="eager"
+                decoding="async"
+                alt="Řez vložkou SoleSens s ohebnou deskou a senzory."
+                data-i18n-alt="img.exploded.alt"
+              />
+            </figure>
+          </div>
+
+          <div class="specs proto-specs">
+            <div class="spec">
+              <span class="spec__value">128</span>
+              <span class="spec__label" data-i18n="proto.spec1">BODŮ V NÁVRHU DESKY</span>
+            </div>
+            <div class="spec">
+              <span class="spec__value">5</span>
+              <span class="spec__label" data-i18n="proto.spec2">TLAKOVÝCH ZÓN V DATECH</span>
+            </div>
+            <div class="spec">
+              <span class="spec__value">FSR</span>
+              <span class="spec__label" data-i18n="proto.spec3">SNÍMACÍ MATICE</span>
+            </div>
+            <div class="spec">
+              <span class="spec__value">BLE</span>
+              <span class="spec__label" data-i18n="proto.spec4">BEZDRÁTÝ PŘENOS</span>
+            </div>
+          </div>
+          <p class="specs__note" data-i18n="proto.specNote">
+            128 je počet adresovatelných míst v návrhu, ne osazených senzorů.
+          </p>
+        </div>
+      </section>
+
+      <!-- How it works -->
+      <section class="how surface-light" id="jak-to-funguje" aria-labelledby="how-title">
+        <div class="container">
+          <p class="chapter page-hero__chapter">
+            <span class="chapter__index">03</span>
+            <span class="chapter__tick" aria-hidden="true"></span>
+            <span class="chapter__label" data-i18n="proto.how.chapter">JAK TO FUNGUJE</span>
+          </p>
+          <div class="section-head">
+            <h2 class="t-h2-page" id="how-title" data-i18n="proto.how.title">Tři kroky.</h2>
+            <p class="page-hero__sub" data-i18n="proto.how.sub">
+              Od tlaku na senzor po číslo v aplikaci.
+            </p>
+          </div>
+
+          <div class="steps">
+            <article class="step">
+              <span class="step__num">01</span>
+              <h3 class="step__title" data-i18n="proto.step1.title">Snímat</h3>
+              <p class="step__body" data-i18n="proto.step1.body">
+                Matice FSR bodů snímá tlak pod chodidlem během každého kroku.
+              </p>
+            </article>
+            <article class="step">
+              <span class="step__num">02</span>
+              <h3 class="step__title" data-i18n="proto.step2.title">Přenést</h3>
+              <p class="step__body" data-i18n="proto.step2.body">
+                Vložka a telefon se spojují přes Bluetooth LE. Bez kabelu, bez přijímače.
+              </p>
+            </article>
+            <article class="step">
+              <span class="step__num">03</span>
+              <h3 class="step__title" data-i18n="proto.step3.title">Pochopit</h3>
+              <p class="step__body" data-i18n="proto.step3.body">
+                Aplikace zobrazí tlakovou mapu a spočítá kadenci, dobu kontaktu a typ došlapu.
+              </p>
+            </article>
+          </div>
+
+          <p class="footnote footnote--ink" data-i18n="proto.how.note">
+            U prototypu. Přesnost metrik zatím není ověřená proti referenci.
+          </p>
+        </div>
+      </section>
+
+      <!-- FSR deep section -->
+      <section class="section" id="fsr" aria-labelledby="fsr-title">
+        <div class="container">
+          <div class="fsr-intro">
+            <p class="eyebrow" data-i18n="proto.fsr.eyebrow">UVNITŘ VLOŽKY</p>
+            <h2 class="t-h2" id="fsr-title" data-i18n="proto.fsr.title">
+              Jak vložka cítí tlak.
+            </h2>
+            <p class="t-body" data-i18n="proto.fsr.intro">
+              Tlak pod chodidlem není jedno číslo. Je to plocha, která se během kroku mění. Abychom ji
+              zachytili, potřebujeme matici senzorů, multiplexer, převod na číslo a cestu do telefonu.
+            </p>
+          </div>
+
+          <div class="legend" data-reveal>
+            <div class="legend__item">
+              <span class="legend__value">128</span>
+              <span class="legend__term" data-i18n="proto.fsr.legend1.term">MĚŘICÍCH MÍST</span>
+              <p class="legend__desc" data-i18n="proto.fsr.legend1.desc">
+                Adresovatelné průsečíky matice 16 × 8 v návrhu desky.
+              </p>
+            </div>
+            <div class="legend__item">
+              <span class="legend__value">24 + 2</span>
+              <span class="legend__term" data-i18n="proto.fsr.legend2.term">VODIČŮ DO FÓLIE</span>
+              <p class="legend__desc" data-i18n="proto.fsr.legend2.desc">
+                16 řádků a 8 sloupců jako signál, dva vodiče zem. Konektor má 26 pinů.
+              </p>
+            </div>
+            <div class="legend__item">
+              <span class="legend__value">5</span>
+              <span class="legend__term" data-i18n="proto.fsr.legend3.term">TLAKOVÝCH ZÓN DNES</span>
+              <p class="legend__desc" data-i18n="proto.fsr.legend3.desc">
+                Tolik hodnot dnes prochází datovou cestou do aplikace. Ne 128.
+              </p>
+            </div>
+          </div>
+
+          <div class="fsr-figure" data-reveal>
+            <div class="fsr-figure__head">
+              <p class="fsr-figure__title" data-i18n="proto.fsr.zones.title">PĚT ZÓN V DATECH</p>
+              <p class="fsr-figure__caption" data-i18n="proto.fsr.zones.caption">
+                Palec, dvě místa v přednoží, vnější hrana, pata
+              </p>
+            </div>
+            <div class="fsr-figure__body">
+              <svg
+                class="insole-map"
+                viewBox="0 0 300 460"
+                role="img"
+                aria-labelledby="insole-map-title insole-map-desc"
+              >
+                <title id="insole-map-title">Schéma pěti tlakových zón vložky</title>
+                <desc id="insole-map-desc">
+                  Obrys vložky s pěti vyznačenými místy: palec, dvě místa v přednoží, vnější hrana a
+                  pata.
+                </desc>
+                <path
+                  class="insole-map__outline"
+                  d="M150 8c55 0 90 52 86 122-3 60 19 120 14 180-4 70-45 130-100 136-55-6-96-66-100-136-5-60 17-120 14-180-4-70 31-122 86-122Z"
+                />
+                <ellipse class="insole-map__zone" cx="143" cy="74" rx="34" ry="44" />
+                <ellipse class="insole-map__zone" cx="101" cy="152" rx="26" ry="29" />
+                <ellipse class="insole-map__zone" cx="177" cy="154" rx="24" ry="27" />
+                <ellipse class="insole-map__zone" cx="82" cy="238" rx="19" ry="33" />
+                <ellipse class="insole-map__zone" cx="150" cy="368" rx="44" ry="43" />
+
+                <text class="insole-map__code" x="143" y="79">A</text>
+                <text class="insole-map__code" x="101" y="157">B</text>
+                <text class="insole-map__code" x="177" y="159">C</text>
+                <text class="insole-map__code" x="82" y="243">D</text>
+                <text class="insole-map__code" x="150" y="374">E</text>
+              </svg>
+
+              <ol class="zone-list">
+                <li><span class="zone-list__code">A</span><span data-i18n="proto.fsr.zone.a">PALEC</span></li>
+                <li><span class="zone-list__code">B</span><span data-i18n="proto.fsr.zone.b">PŘEDNOŽÍ</span></li>
+                <li><span class="zone-list__code">C</span><span data-i18n="proto.fsr.zone.c">PŘEDNOŽÍ</span></li>
+                <li><span class="zone-list__code">D</span><span data-i18n="proto.fsr.zone.d">VNĚJŠÍ HRANA</span></li>
+                <li><span class="zone-list__code">E</span><span data-i18n="proto.fsr.zone.e">PATA</span></li>
+              </ol>
+            </div>
+            <p class="fsr-figure__caption" data-i18n="proto.fsr.zones.note">
+              Těchto pět míst dnes vstupuje do datové cesty. Matice v návrhu desky má míst 128.
+            </p>
+          </div>
+
+          <div class="chain" data-reveal>
+            <div class="chain__node">
+              <span class="chain__index">01</span>
+              <p class="chain__title" data-i18n="proto.chain1.title">Snímací místa</p>
+              <p class="chain__meta" data-i18n="proto.chain1.meta">16 řádků × 8 sloupců</p>
+              <p class="chain__body" data-i18n="proto.chain1.body">
+                Průsečík řádku a sloupce je jedno adresovatelné místo. V návrhu desky jich je 128.
+              </p>
+            </div>
+            <div class="chain__node">
+              <span class="chain__index">02</span>
+              <p class="chain__title" data-i18n="proto.chain2.title">Multiplexery</p>
+              <p class="chain__meta" data-i18n="proto.chain2.meta">2× 74HC4051</p>
+              <p class="chain__body" data-i18n="proto.chain2.body">
+                Jeden mux vybírá řádky, druhý sloupce. Expandér MCP23017 drží adresy a budí osm
+                řádků přímo.
+              </p>
+            </div>
+            <div class="chain__node">
+              <span class="chain__index">03</span>
+              <p class="chain__title" data-i18n="proto.chain3.title">Převod na napětí</p>
+              <p class="chain__meta" data-i18n="proto.chain3.meta">Dělič 3,3 V / 10 kΩ</p>
+              <p class="chain__body" data-i18n="proto.chain3.body">
+                Větší tlak znamená menší odpor FSR a vyšší napětí na jediném analogovém vstupu.
+              </p>
+            </div>
+            <div class="chain__node">
+              <span class="chain__index">04</span>
+              <p class="chain__title" data-i18n="proto.chain4.title">ADC</p>
+              <p class="chain__meta" data-i18n="proto.chain4.meta">ESP32-C3, 1 vstup</p>
+              <p class="chain__body" data-i18n="proto.chain4.body">
+                Jeden převodník se přepíná 128krát. Není to 128 paralelních měření.
+              </p>
+            </div>
+            <div class="chain__node">
+              <span class="chain__index">05</span>
+              <p class="chain__title" data-i18n="proto.chain5.title">Firmware</p>
+              <p class="chain__meta" data-i18n="proto.chain5.meta">RAW → pakety</p>
+              <p class="chain__body" data-i18n="proto.chain5.body">
+                Firmware vybírá řádek, čte sloupec a skládá data. Pro plnou matici není v dostupných
+                repozitářích.
+              </p>
+            </div>
+            <div class="chain__node">
+              <span class="chain__index">06</span>
+              <p class="chain__title" data-i18n="proto.chain6.title">Aplikace</p>
+              <p class="chain__meta" data-i18n="proto.chain6.meta">BLE → tlaková mapa</p>
+              <p class="chain__body" data-i18n="proto.chain6.body">
+                Data jdou přes Bluetooth LE do aplikace, která kreslí mapu a počítá metriky kroku.
+              </p>
+            </div>
+          </div>
+
+          <div class="scan" data-reveal>
+            <div class="scan-map" role="img" aria-labelledby="scan-map-desc">
+              <span class="scan-map__axis scan-map__axis--cols" aria-hidden="true" data-i18n="proto.fsr.scan.cols">8 SLOUPCŮ</span>
+              <span class="scan-map__axis scan-map__axis--rows" aria-hidden="true" data-i18n="proto.fsr.scan.rows">16 ŘÁDKŮ</span>
+              <span class="scan-map__row" aria-hidden="true"></span>
+              <span class="scan-map__col" aria-hidden="true"></span>
+              <span class="scan-map__cell" aria-hidden="true"></span>
+              <p id="scan-map-desc" class="visually-hidden" data-i18n="proto.fsr.scan.alt">
+                Mřížka 8 sloupců a 16 řádků. Jeden zvýrazněný řádek a sloupec se protínají v jednom
+                měřicím místě.
+              </p>
+            </div>
+            <div class="scan__legend">
+              <p data-i18n="proto.fsr.scan.legend1">
+                <strong>Jeden řádek × jeden sloupec.</strong> Elektronika vždy spojí jedno místo,
+                přečte napětí a přepne dál.
+              </p>
+              <p data-i18n="proto.fsr.scan.legend2">
+                Celá matice se tak přečte jako 128 sekvenčních měření. Mezi nimi vzniká mapa kroku.
+              </p>
+              <p class="scan__count">128 <small data-i18n="proto.fsr.scan.count">přepnutí na snímek</small></p>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <article class="detail">
+              <div class="detail__head">
+                <p class="detail__index">01 · FSR</p>
+                <h3 data-i18n="proto.fsr.sensor.title">Odpor, který klesá s tlakem</h3>
+              </div>
+              <div class="detail__body">
+                <p data-i18n="proto.fsr.sensor.body">
+                  FSR (force sensing resistor) je tenká odporová fólie. Když na ni nic netlačí, klade
+                  proudu velký odpor. S tlakem odpor klesá. V děliči z něj vznikne napětí, které
+                  změří ADC. Větší tlak, vyšší napětí.
+                </p>
+                <p data-i18n="proto.fsr.sensor.body2">
+                  Nevrací jen „tlak / žádný tlak“. Vrací spojitou hodnotu, takže je vidět, jak se
+                  zatížení přesouvá z paty na špičku.
+                </p>
+              </div>
+            </article>
+
+            <article class="detail">
+              <div class="detail__head">
+                <p class="detail__index">02 · MATICE</p>
+                <h3 data-i18n="proto.fsr.matrix.title">Z bodů vzniká mapa</h3>
+              </div>
+              <div class="detail__body">
+                <p data-i18n="proto.fsr.matrix.body">
+                  Jeden senzor řekne, že se něco děje. Matice řekne, kde. V návrhu desky je 16 řádků
+                  a 8 sloupců, jejichž průsečíky tvoří 128 adresovatelných míst.
+                </p>
+                <p data-i18n="proto.fsr.matrix.body2">
+                  Do fólie vede 24 signálových vodičů a dva zemnicí vodiče na 26pinovém konektoru.
+                  Hustota bodů určuje, jak jemně mapa rozliší patu, střed a špičku.
+                </p>
+                <p data-i18n="proto.fsr.matrix.body3">
+                  128 je počet míst, která elektronika umí adresovat. Neznamená to, že tolik senzorů
+                  je dnes fyzicky ve vložce – to je otevřená otázka, na které pracujeme.
+                </p>
+              </div>
+            </article>
+
+            <article class="detail">
+              <div class="detail__head">
+                <p class="detail__index">03 · SKENOVÁNÍ</p>
+                <h3 data-i18n="proto.fsr.scan.title">Jak se čte celá plocha</h3>
+              </div>
+              <div class="detail__body">
+                <p data-i18n="proto.fsr.scan.body">
+                  Matice se nečte naráz. Řádky budí multiplexer 74HC4051 a expandér MCP23017,
+                  sloupce přes druhý multiplexer ústí do jednoho analogového vstupu.
+                </p>
+                <p data-i18n="proto.fsr.scan.body2">
+                  Jeden snímek matice proto není 128 paralelních měření. Je to jeden ADC, který se
+                  128krát přepne. Z mnoha snímků pak vzniká průběh kroku.
+                </p>
+                <p data-i18n="proto.fsr.scan.body3">
+                  U matic se objevuje přeslech: při zatížení více míst najednou může vzniknout
+                  zdánlivý bod, který nikdo netlačí. V našem hardwaru zatím kompenzovaný není – je to
+                  jedna z věcí, které musí vyřešit další revize.
+                </p>
+              </div>
+            </article>
+
+            <article class="detail">
+              <div class="detail__head">
+                <p class="detail__index">04 · FIRMWARE</p>
+                <h3 data-i18n="proto.fsr.fw.title">Z měření jsou data</h3>
+              </div>
+              <div class="detail__body">
+                <p data-i18n="proto.fsr.fw.body">
+                  Firmware vybere řádek, připojí sloupec a přečte napětí. Z RAW hodnot pak skládá
+                  datové pakety. To je místo, kde se z napětí stává tlak.
+                </p>
+                <p data-i18n="proto.fsr.fw.body2">
+                  Kalibrace je podstatná: stejný tlak má na každém místě fólie jinou odezvu. Bez ní
+                  by mapa vypadala přesvědčivě a byla by špatná.
+                </p>
+                <p data-i18n="proto.fsr.fw.body3">
+                  Firmware pro celou matici není v dostupných repozitářích. Datová cesta prototypu
+                  dnes pracuje s pěti tlakovými zónami – palec, dvě místa v přednoží, vnější hrana a
+                  pata.
+                </p>
+              </div>
+            </article>
+
+            <article class="detail">
+              <div class="detail__head">
+                <p class="detail__index">05 · PŘENOS</p>
+                <h3 data-i18n="proto.fsr.link.title">Z dat obraz</h3>
+              </div>
+              <div class="detail__body">
+                <p data-i18n="proto.fsr.link.body">
+                  Data jdou z desky přes Bluetooth LE. Na straně aplikace je BLE klient, který
+                  hodnoty přijímá a ukládá.
+                </p>
+                <p data-i18n="proto.fsr.link.body2">
+                  Aplikace z nich kreslí tlakovou mapu chodidla a počítá kadenci, dobu kontaktu a typ
+                  došlapu. Výsledkem je obraz kroku, ne tabulka čísel.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="callout" data-reveal>
+            <p class="callout__title" data-i18n="proto.fsr.open.title">CO ZATÍM NEVÍME</p>
+            <p data-i18n="proto.fsr.open.body">
+              Vzorkovací frekvence matice, kalibrace v jednotkách tlaku, velikost paketů ani výdrž
+              baterie nejsou změřené. Nepíšeme je, dokud je mít budeme.
+            </p>
+          </div>
+
+          <div class="callout" data-reveal>
+            <p class="callout__title" data-i18n="proto.fsr.meaning.title">CO TO ZNAMENÁ PRO VÁS</p>
+            <p data-i18n="proto.fsr.meaning.body">
+              Když vidíte, kde se noha opírá a jak se tlak během kroku přesouvá, máte s čím pracovat.
+              Ne podle pocitu, ale podle vlastního měření.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Now / planned -->
+      <section class="section" aria-labelledby="state-title">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="t-h2-page" id="state-title" data-i18n="proto.state.title">
+              Co už funguje a co teprve přijde.
+            </h2>
+            <p class="page-hero__sub" data-i18n="proto.state.sub">
+              Stav k listopadu 2026. Nemícháme hotové s plánovaným.
+            </p>
+          </div>
+
+          <div class="now-plan">
+            <div class="now-plan__col">
+              <p class="now-plan__label" data-i18n="proto.state.now">CO FUNGUJE TEĎ</p>
+              <ul class="check-list">
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6.4 4.4 9.8 11 2.2" /></svg>
+                  <span data-i18n="proto.state.now1">Vyrobená deska PCB 1.1 se čtyřmi měděnými vrstvami</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6.4 4.4 9.8 11 2.2" /></svg>
+                  <span data-i18n="proto.state.now2">Schéma adresuje matici 16 × 8, tedy 128 míst</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6.4 4.4 9.8 11 2.2" /></svg>
+                  <span data-i18n="proto.state.now3">ESP32-C3 s Bluetooth LE, MPU-6050 a microSD</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6.4 4.4 9.8 11 2.2" /></svg>
+                  <span data-i18n="proto.state.now4">Prototyp aplikace: přihlášení, tlaková mapa, kadence, historie, analýza po běhu, CZ/EN</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 6.4 4.4 9.8 11 2.2" /></svg>
+                  <span data-i18n="proto.state.now5">Backend FastAPI pro účty a ukládání běhů</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="now-plan__col">
+              <p class="now-plan__label now-plan__label--muted" data-i18n="proto.state.plan">CO JE V PLÁNU</p>
+              <ul class="check-list check-list--muted">
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>
+                  <span data-i18n="proto.state.plan1">Plná matice 128 bodů jako produktová funkce – firmware, kalibrace, jednotky</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>
+                  <span data-i18n="proto.state.plan2">Kapacitní vrstva 8 × 8 jako druhá technologie snímání</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>
+                  <span data-i18n="proto.state.plan3">Ověření metrik proti referenci</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>
+                  <span data-i18n="proto.state.plan4">Sériová výroba a vložka na míru</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Layers -->
+      <section class="section" aria-labelledby="layers-title">
+        <div class="container">
+          <div class="section-head">
+            <h2 class="t-h2" id="layers-title" data-i18n="proto.layers.title">
+              Co je uvnitř vložky.
+            </h2>
+            <p class="section-head__body" data-i18n="proto.layers.lead">
+              Vložka není jen deska se senzory. Musí se ohnout s botou, unést elektroniku a zvládnout
+              trénink.
+            </p>
+          </div>
+
+          <div class="layers">
+            <figure class="layers__media">
+              <img
+                src="assets/images/insole-exploded-1100.webp"
+                srcset="assets/images/insole-exploded-560.webp 560w, assets/images/insole-exploded-1100.webp 1100w"
+                sizes="(max-width: 1023px) 90vw, 46vw"
+                width="1060"
+                height="578"
+                loading="lazy"
+                decoding="async"
+                alt="Řez vložkou SoleSens s ohebnou deskou a senzory."
+                data-i18n-alt="img.exploded.alt"
+              />
+            </figure>
+
+            <ol class="layers__list">
+              <li class="layer">
+                <span class="layer__index">1</span>
+                <p class="layer__name" data-i18n="proto.layers.1.name">FSR fólie</p>
+                <p class="layer__body" data-i18n="proto.layers.1.body">Tlaková vrstva. V návrhu matice 16 × 8.</p>
+              </li>
+              <li class="layer">
+                <span class="layer__index">2</span>
+                <p class="layer__name" data-i18n="proto.layers.2.name">Ohebná deska</p>
+                <p class="layer__body" data-i18n="proto.layers.2.body">Čtyři měděné vrstvy. Elektronika a propoje.</p>
+              </li>
+              <li class="layer">
+                <span class="layer__index">3</span>
+                <p class="layer__name">ESP32-C3</p>
+                <p class="layer__body" data-i18n="proto.layers.3.body">Mikrokontroler s Bluetooth LE.</p>
+              </li>
+              <li class="layer">
+                <span class="layer__index">4</span>
+                <p class="layer__name">MPU-6050</p>
+                <p class="layer__body" data-i18n="proto.layers.4.body">Akcelerometr a gyroskop pro pohyb nohy.</p>
+              </li>
+              <li class="layer">
+                <span class="layer__index">5</span>
+                <p class="layer__name">microSD</p>
+                <p class="layer__body" data-i18n="proto.layers.5.body">Záznam dat přímo v desce.</p>
+              </li>
+              <li class="layer">
+                <span class="layer__index">6</span>
+                <p class="layer__name" data-i18n="proto.layers.6.name">Baterie</p>
+                <p class="layer__body" data-i18n="proto.layers.6.body">Plochý článek ve stélce.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Value -->
+      <section class="section" aria-labelledby="value-title">
+        <div class="container">
+          <h2 class="t-h2" id="value-title" data-i18n="proto.value.title">Co z toho získáte</h2>
+          <div class="value-grid">
+            <article class="value-card">
+              <p class="value-card__index">01</p>
+              <h3 class="value-card__title" data-i18n="proto.value.1.title">Přehled o došlapu</h3>
+              <p class="value-card__body" data-i18n="proto.value.1.body">
+                Vidíte, kde se noha opírá a jak se tlak během kroku přesouvá.
+              </p>
+            </article>
+            <article class="value-card">
+              <p class="value-card__index">02</p>
+              <h3 class="value-card__title" data-i18n="proto.value.2.title">Čísla z vašeho běhu</h3>
+              <p class="value-card__body" data-i18n="proto.value.2.body">
+                Kadence, doba kontaktu a typ došlapu z vaší nohy, ne z tabulek.
+              </p>
+            </article>
+            <article class="value-card">
+              <p class="value-card__index">03</p>
+              <h3 class="value-card__title" data-i18n="proto.value.3.title">Flexibilní konstrukce</h3>
+              <p class="value-card__body" data-i18n="proto.value.3.body">
+                Deska se ohne s botou, ne proti ní.
+              </p>
+            </article>
+            <article class="value-card">
+              <p class="value-card__index">04</p>
+              <h3 class="value-card__title" data-i18n="proto.value.4.title">Záznam, který zůstane</h3>
+              <p class="value-card__body" data-i18n="proto.value.4.body">
+                Data se ukládají v aplikaci i na microSD v desce.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer surface-darker">
+      <div class="container site-footer__inner">
+        <div class="site-footer__lead">
+          <h2 class="site-footer__title" data-i18n="footer.title">Pojďme se spojit.</h2>
+          <p class="site-footer__note" data-i18n="footer.note">
+            Máte otázku, nápad nebo jen zvědavost? Napište nám.
+          </p>
+          <a class="site-footer__email" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
+          <p class="site-footer__location" data-i18n="footer.location">Ostrava, Česká republika</p>
+        </div>
+        <div class="site-footer__links">
+          <a href="https://www.instagram.com/inovasole" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 11 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M1 5h8.5M6 1.5 9.5 5 6 8.5" />
+            </svg>
+            Instagram
+          </a>
+        </div>
+        <a class="bubble" href="#top" aria-label="Nahoru" data-i18n-aria="ui.back.top">
+          <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 16.5v-14M1.8 7.3 7 2.1l5.2 5.2" />
+          </svg>
+        </a>
+        <div class="site-footer__bottom">
+          <p class="site-footer__status" data-i18n="footer.status">SoleSens je prototyp ve vývoji.</p>
+          <p class="site-footer__legal" data-i18n="footer.legal">© 2026 InovaSole. Všechna práva vyhrazena.</p>
         </div>
       </div>
     </footer>

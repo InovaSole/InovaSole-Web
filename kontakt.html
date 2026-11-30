@@ -1,11 +1,31 @@
 <!doctype html>
 <html lang="cs">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kontakt | InovaSole</title>
-
-    <!--  FAVICONY - první svg (preferované), .ico se nelinkuje aby se stránka načetla rychleji, pro starší prohlížeče je ponechána v kořenovém adresáři  -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kontakt – napište nám | InovaSole</title>
+    <meta
+      name="description"
+      content="Dotaz k prototypu, nabídka spolupráce nebo žádost pro média? Napište na contact@inovasole.com nebo přes formulář."
+    />
+    <link rel="canonical" href="https://inovasole.com/kontakt.html" />
+    <meta name="theme-color" content="#1E2128" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:site_name" content="InovaSole" />
+    <meta property="og:title" content="Kontakt – napište nám | InovaSole" />
+    <meta
+      property="og:description"
+      content="Dotaz k prototypu, nabídka spolupráce nebo žádost pro média? Napište nám."
+    />
+    <meta property="og:url" content="https://inovasole.com/kontakt.html" />
+    <meta property="og:image" content="https://inovasole.com/assets/models/insole-poster.png" />
+    <meta property="og:image:width" content="900" />
+    <meta property="og:image:height" content="707" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kontakt – napište nám | InovaSole" />
+    <meta name="twitter:description" content="Napište na contact@inovasole.com nebo přes formulář." />
+    <meta name="twitter:image" content="https://inovasole.com/assets/models/insole-poster.png" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
@@ -13,232 +33,250 @@
     <meta name="apple-mobile-web-app-title" content="InovaSole" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
 
-    <link rel="stylesheet" href="kontakt-styly.css" />
+    <link rel="preload" href="assets/fonts/InovaSole-Medium.woff2" as="font" type="font/woff2" crossorigin />
 
-    <script src="JAVASCRIPT NOW.js" defer></script>
-    <script src="kontakt-script.js" defer></script>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
 
+    <script type="module" src="js/nav.js"></script>
+    <script type="module" src="js/contact.js"></script>
+    <script type="module" src="js/reveal.js"></script>
   </head>
-  <body class="kontakt-bg">
-    <header>
-      <nav class="horni-lista">
-        <div id="menu" class="visible">
-          <a href="index.html" class="nav-odkaz-domu">Domů</a>
-          <a href="o-nas.html" class="produkt">O nás</a>
-          <a href="produkt.html" class="produkt">Produkt</a>
-          <a href="Sole Sens team.html" class="team">Team</a>
-          <a href="kontakt.html" class="produkt active">Kontakt</a>
-        </div>
-      </nav>
 
-      <div style="display: flex; justify-content: flex-end">
-        <header class="navbar">
-          <button class="hamburger" id="hamburger" aria-label="Otevřít navigaci">
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-        </header>
+  <body id="top" data-page="contact">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Přeskočit na obsah</a>
 
-        <nav class="mobilni-menu" role="navigation" aria-label="Hlavní navigace">
-
-          <ul class="mobile-nav">
-            <li><a href="index.html">Domů</a></li>
-            <li><a href="o-nas.html" class="active">O nás</a></li>
-            <li><a href="produkt.html">Produkt</a></li>
-            <li><a href="Sole Sens team.html">Team</a></li>
-            <li><a href="kontakt.html" class="nav-active">kontakt</a></li>
-          </ul>
-
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="wordmark" href="index.html" aria-label="InovaSole">
+          Inova<span>Sole</span><span class="wordmark__dot" aria-hidden="true"></span>
+        </a>
+        <nav class="site-nav" aria-label="Hlavní navigace">
+          <a href="index.html" data-i18n="nav.home">Domů</a>
+          <a href="o-nas.html" data-i18n="nav.about">O nás</a>
+          <a href="produkt.html" data-i18n="nav.prototype">Prototyp</a>
+          <a href="tym.html" data-i18n="nav.team">Tým</a>
+          <a href="kontakt.html" aria-current="page" data-i18n="nav.contact">Kontakt</a>
         </nav>
-
+        <div class="lang-switch lang-switch--desktop" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-lang="cs" aria-pressed="true">CS</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otevřít navigaci">
+          <span class="menu-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
       </div>
     </header>
 
-    <main class="formular-main">
-
-      <p class="desktop-podnadpis">Zaujal vás náš produkt?<br>Napište nám a společně vymyslíme, co dál.</p>
-
-      <section class="formular-section">
-
-      <h1 class="formular-nadpis" style="">Kontaktní formulář</h1>
-      <p class="formular-podnadpis" style="">Zaujal vás náš produkt?<br>Napište nám a společně vymyslíme, co dál.</p>
-
-        <form style="" class="formular-form" action="https://formsubmit.co/469afa659f72bcad3911eb48faa24648" method="POST">
-
-          <h2 class="desktop-nadpis">Kontaktní formulář</h2>
-
-          <div class="formular-groups-around-div">
-
-            <div class="formular-jmeno">
-              <div class="formular-jmeno-pole">
-                <input class="formular-jmeno-input" type="text" id="formular-jmeno" name="jméno" autocomplete="name" placeholder=" ">
-                <label class="formular-jmeno-label" for="formular-jmeno">Jméno a Příjmení</label>
-                <span class="formular-jmeno-validace">
-
-                  <svg class="ikona-valid" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="18 5 9 18 5 13"></polyline>
-                  </svg>
-
-                  <svg class="ikona-invalid" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-
-                </span>
-              </div>
-              <small class="formular-jmeno-hlaska"></small>
-            </div>
-
-            <div class="formular-email">
-              <div class="formular-email-pole">
-                <input class="formular-email-input" type="email" id="formular-email" name="email" autocomplete="email" placeholder=" ">
-                <label class="formular-email-label" for="formular-email">Email</label>
-                <span class="formular-email-validace">
-
-                  <svg class="ikona-valid" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="18 5 9 18 5 13"></polyline>
-                  </svg>
-
-                  <svg class="ikona-invalid" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-
-                </span>
-              </div>
-              <small class="formular-email-hlaska"></small>
-            </div>
-
-            <div class="formular-predmet">
-              <div class="formular-predmet-pole">
-                <input class="formular-predmet-input" type="text" name="předmět" id="formular-predmet" placeholder=" ">
-                <label class="formular-predmet-label" for="formular-predmet">Předmět</label>
-                <span class="formular-predmet-validace">
-
-                  <svg class="ikona-valid" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="18 5 9 18 5 13"></polyline>
-                  </svg>
-
-                  <svg class="ikona-invalid" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-
-                </span>
-              </div>
-              <small class="formular-predmet-hlaska"></small>
-            </div>
-
-            <div class="formular-zprava">
-              <small class="formular-zprava-hlaska"></small>
-                <textarea class="formular-zprava-textarea" name="zpráva" id="formular-zprava" placeholder=" "></textarea>
-                <label class="formular-zprava-label" for="formular-zprava">Vaše zpráva<span>...</span></label>
-                <span class="formular-zprava-validace">
-
-                  <svg class="ikona-valid" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="18 5 9 18 5 13"></polyline>
-                  </svg>
-
-                  <svg class="ikona-invalid" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                  </svg>
-
-                </span>
-              <small class="formular-zprava-hlaska"></small>
-            </div>
-
-            <div class="formular-button">
-              <button class="formular-submit" type="submit">
-    
-              <!-- ikona vlaštovky -->
-              <span class="span-svg-vlastovka">
-                <svg xmlns="http://www.w3.org/2000/svg" class="vlastovka-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/>
-                  <path d="m21.854 2.147-10.94 10.939"/>
-                </svg>
-              </span>
-
-              <!-- ikona loaderu (defaultně skrytá) -->
-              <span class="span-svg-loader" style="display: none;">
-                <svg xmlns="http://www.w3.org/2000/svg" class="loader-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 12a9 9 0 1 1-6.21-8.58"/>
-                </svg>
-              </span>
-
-                Odeslat formulář
-              </button>
-            </div>
-
-            <p class="odeslani-hlaska" role="alert"></p>
-
-          </div>
-
-          <input type="hidden" name="_subject" id="subject" value="">
-          <input type="hidden" name="_template" value="box">
-          <input type="text" name="_honey" style="display: none;">
-          <input type="hidden" name="_captcha" value="false">
-
-          
-        </form>
-
-        <div class="podekovani-window" style="display: none;">
-          <h2 class="podekovani-nadpis">Formulář byl odeslán!</h2>
-          <p class="podekovani-text">Děkujeme za vaši zprávu. V nejbližší době se vám pokusíme ozvat prostřednictvím zadaného emailu.</p>
+    <div class="mobile-menu" id="mobile-menu" hidden inert>
+      <nav class="mobile-menu__nav" aria-label="Mobilní navigace">
+        <a href="index.html"><span>01</span><span data-i18n="nav.home">Domů</span></a>
+        <a href="o-nas.html"><span>02</span><span data-i18n="nav.about">O nás</span></a>
+        <a href="produkt.html"><span>03</span><span data-i18n="nav.prototype">Prototyp</span></a>
+        <a href="tym.html"><span>04</span><span data-i18n="nav.team">Tým</span></a>
+        <a href="kontakt.html" aria-current="page"><span>05</span><span data-i18n="nav.contact">Kontakt</span></a>
+      </nav>
+      <div class="mobile-menu__foot">
+        <a class="mobile-menu__mail" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
+        <div class="lang-switch" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-lang="cs" aria-pressed="true">CS</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
+      </div>
+    </div>
 
-      </section>
+    <main id="main">
+      <section class="page-hero" aria-labelledby="contact-title">
+        <div class="container">
+          <p class="chapter page-hero__chapter">
+            <span class="chapter__index">04</span>
+            <span class="chapter__tick" aria-hidden="true"></span>
+            <span class="chapter__label" data-i18n="contact.chapter">KONTAKT</span>
+          </p>
 
-      <section class="kontakty-section">
+          <h1 class="t-display--contact" id="contact-title">
+            <span class="t-line" data-i18n="contact.title1">POJĎME</span>
+            <span class="t-line mark mark--inline" data-i18n="contact.title2">SE SPOJIT.</span>
+          </h1>
 
-        <div class="kontakty-window">
-          <h1>Kontakty</h1>
-          <p>Neváhejte nás také kontaktovat prostřednitcvím těchto možností:</p>
+          <div class="contact-hero__grid contact-hero__grid--spaced">
+            <div class="contact-details">
+              <p class="page-hero__lead t-body contact-lead" data-i18n="contact.lead">
+                Nový projekt, žádost pro média, běh, který chcete zlepšit – nebo jen otázka, jak
+                vložka funguje. Čteme všechno.
+              </p>
 
-          <div class="kontakty-emaily">
-            <h2>Emaily:</h2>
-            <hr style="border: none; border-top: 2px solid rgba(255, 255, 255, 0.4); width: 85px; margin: 0 1px 30px; z-index: 2000;">
-            <h3 class="hlavni-kontakt">Hlavní kontakt</h3>
-            <a class="contact-inovasole-email" href="mailto:contact@inovasole.com"><span class="odrazka">▷ </span>contact@inovasole.com</a>
+              <a class="contact-email" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
 
-            <h3 class="osobni-kontakt">Viktor Gajda</h3>
-            <a class="email-osobni" href="mailto:viktor.gajda@inovasole.com"><span class="odrazka">▷ </span>viktor.gajda@inovasole.com</a>
+              <div class="contact-meta">
+                <span data-i18n="contact.location">OSTRAVA, ČESKÁ REPUBLIKA</span>
+                <span data-i18n="contact.hours">PO–PÁ / 9:00–18:00 SEČ</span>
+                <span data-i18n="contact.reply">OZVEME SE, JAKMILE TO PŮJDE.</span>
+              </div>
 
-            <h3 class="osobni-kontakt">Matouš Byrtus</h3>
-            <a class="email-osobni" href="mailto:matous.byrtus@inovasole.com"><span class="odrazka">▷ </span>matous.byrtus@inovasole.com</a>
+              <div class="contact-social">
+                <a href="https://www.instagram.com/inovasole" target="_blank" rel="noopener noreferrer">
+                  <span>Instagram / @inovasole</span>
+                  <svg viewBox="0 0 11 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <path d="M1 5h8.5M6 1.5 9.5 5 6 8.5" />
+                  </svg>
+                </a>
+              </div>
+
+              <p class="contact-note" data-i18n="contact.status">
+                SOLESENS JE VE VÝVOJI – PTEJTE SE NA COKOLIV.
+              </p>
+            </div>
+
+            <div class="contact-form">
+              <div class="form-card" id="form-panel">
+                <h2 class="form-card__title" data-i18n="contact.form.title">Napište nám</h2>
+                <p class="form-card__sub" data-i18n="contact.form.sub">
+                  Stačí jméno, e-mail a pár vět.
+                </p>
+
+                <form
+                  class="form"
+                  id="contact-form"
+                  action="https://formsubmit.co/469afa659f72bcad3911eb48faa24648"
+                  method="POST"
+                  novalidate
+                >
+                  <div class="field" id="f-jmeno-field">
+                    <label for="f-jmeno" data-i18n="contact.form.name">Jméno a příjmení</label>
+                    <input
+                      id="f-jmeno"
+                      name="jméno"
+                      type="text"
+                      autocomplete="name"
+                      aria-describedby="f-jmeno-msg"
+                      required
+                    />
+                    <svg class="field__state field__state--ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8.6 6.2 12.8 14 3.6" /></svg>
+                    <svg class="field__state field__state--bad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" /></svg>
+                    <p class="field__msg" id="f-jmeno-msg"></p>
+                  </div>
+
+                  <div class="field" id="f-email-field">
+                    <label for="f-email" data-i18n="contact.form.email">E-mail</label>
+                    <input
+                      id="f-email"
+                      name="email"
+                      type="email"
+                      autocomplete="email"
+                      inputmode="email"
+                      aria-describedby="f-email-msg"
+                      required
+                    />
+                    <svg class="field__state field__state--ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8.6 6.2 12.8 14 3.6" /></svg>
+                    <svg class="field__state field__state--bad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" /></svg>
+                    <p class="field__msg" id="f-email-msg"></p>
+                  </div>
+
+                  <div class="field" id="f-predmet-field">
+                    <label for="f-predmet" data-i18n="contact.form.subject">Předmět</label>
+                    <input
+                      id="f-predmet"
+                      name="předmět"
+                      type="text"
+                      aria-describedby="f-predmet-msg"
+                      placeholder="Např. spolupráce, média, dotaz k prototypu"
+                      data-i18n-placeholder="contact.form.subject.placeholder"
+                      required
+                    />
+                    <svg class="field__state field__state--ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8.6 6.2 12.8 14 3.6" /></svg>
+                    <svg class="field__state field__state--bad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" /></svg>
+                    <p class="field__msg" id="f-predmet-msg"></p>
+                  </div>
+
+                  <div class="field" id="f-zprava-field">
+                    <label for="f-zprava" data-i18n="contact.form.message">Vaše zpráva</label>
+                    <textarea
+                      id="f-zprava"
+                      name="zpráva"
+                      rows="3"
+                      aria-describedby="f-zprava-msg"
+                      placeholder="Napište nám, co potřebujete."
+                      data-i18n-placeholder="contact.form.message.placeholder"
+                      required
+                    ></textarea>
+                    <svg class="field__state field__state--ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 8.6 6.2 12.8 14 3.6" /></svg>
+                    <svg class="field__state field__state--bad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" /></svg>
+                    <p class="field__msg" id="f-zprava-msg"></p>
+                  </div>
+
+                  <p class="form__error" id="form-error" role="alert"></p>
+
+                  <button class="btn btn--submit form__submit" id="contact-submit" type="submit">
+                    <span class="btn__spinner" id="contact-spinner" hidden aria-hidden="true"></span>
+                    <span id="contact-submit-label" data-i18n="contact.form.submit">Odeslat zprávu</span>
+                  </button>
+
+                  <p class="form__helper" data-i18n="contact.form.helper">
+                    Údaje použijeme jen k odpovědi na vaši zprávu.
+                  </p>
+
+                  <input type="hidden" name="_subject" id="contact-subject" value="" />
+                  <input type="hidden" name="_template" value="box" />
+                  <input type="hidden" name="_captcha" value="false" />
+                  <input type="text" name="_honey" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+                </form>
+              </div>
+
+              <div
+                class="form-success"
+                id="form-success"
+                role="status"
+                tabindex="-1"
+                aria-labelledby="form-success-title"
+                hidden
+              >
+                <span class="form-success__icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.6 6.2 12.8 14 3.6" /></svg>
+                </span>
+                <h2 class="form-success__title" id="form-success-title" data-i18n="contact.form.ok.title">
+                  Děkujeme, zpráva dorazila.
+                </h2>
+                <p class="form-success__body" data-i18n="contact.form.ok.body">
+                  Ozveme se na e-mail, který jste uvedli.
+                </p>
+              </div>
+            </div>
           </div>
-
-          <div class="socialni-site">
-            <h2>Sociální sítě:</h2>
-            <hr style="border: none; border-top: 2px solid rgba(255, 255, 255, 0.4); width: 148px; margin: 0 1px 30px; z-index: 2000;">
-            <h3>Instagram</h3>
-            <a href="https://www.instagram.com/inovasole" target="_blank"><span class="odrazka">▷ </span>@inovasole</a>
-          </div>
-
         </div>
-
       </section>
-
     </main>
 
-    <footer>
-      <div class="ohraniceni">
-        <p>
-          <strong>Adresa: </strong>Ostrava, Česká republika <br />
-          <strong>Kontakt: </strong>
-          <a
-            href="mailto:contact@inovasole.com"
-            style="text-decoration: none; color: inherit"
-            >contact@inovasole.com</a
-          >
-          <br />
-        </p>
-        <div style="margin-top: 20px; font-size: 0.9em; opacity: 0.7">
-          <p>
-            ©2026 InovaSole. Všechna práva vyhrazena.
-            <a href="#" style="color: inherit">↑</a>
+    <footer class="site-footer surface-darker">
+      <div class="container site-footer__inner">
+        <div class="site-footer__lead">
+          <h2 class="site-footer__title" data-i18n="footer.title">Pojďme se spojit.</h2>
+          <p class="site-footer__note" data-i18n="footer.note">
+            Máte otázku, nápad nebo jen zvědavost? Napište nám.
           </p>
+          <a class="site-footer__email" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
+          <p class="site-footer__location" data-i18n="footer.location">Ostrava, Česká republika</p>
+        </div>
+        <div class="site-footer__links">
+          <a href="https://www.instagram.com/inovasole" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 11 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M1 5h8.5M6 1.5 9.5 5 6 8.5" />
+            </svg>
+            Instagram
+          </a>
+        </div>
+        <a class="bubble" href="#top" aria-label="Nahoru" data-i18n-aria="ui.back.top">
+          <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 16.5v-14M1.8 7.3 7 2.1l5.2 5.2" />
+          </svg>
+        </a>
+        <div class="site-footer__bottom">
+          <p class="site-footer__status" data-i18n="footer.status">SoleSens je prototyp ve vývoji.</p>
+          <p class="site-footer__legal" data-i18n="footer.legal">© 2026 InovaSole. Všechna práva vyhrazena.</p>
         </div>
       </div>
     </footer>
