@@ -50,13 +50,7 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   flex: none;
-  font-size: 16px;
-  line-height: 21px;
-  letter-spacing: -0.0125em;
-  color: var(--text);
-  white-space: nowrap;
 }
 
 .brand-mark {
@@ -65,24 +59,6 @@
   height: 26px;
   width: auto;
   object-fit: contain;
-}
-
-.wordmark__name {
-  color: var(--text);
-}
-
-.wordmark__name span {
-  color: var(--accent);
-}
-
-.wordmark__dot {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-left: 4px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: translateY(-2px);
 }
 
 .site-nav {
@@ -398,11 +374,6 @@ body.is-menu-open {
     padding-top: 30px;
   }
 
-  .wordmark {
-    font-size: 20px;
-    line-height: 26px;
-  }
-
   .brand-mark {
     height: 30px;
   }
@@ -461,12 +432,14 @@ body.is-menu-open {
     gap: 24px;
   }
 
+  /* Mark-only lockup: the nav returns to the Figma x≈181 at 1440
+     (mark 26.8 + header gap 24 + 58 = 180.8). */
   .site-nav {
     display: flex;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     justify-content: space-between;
-    width: auto;
-    margin-left: clamp(24px, 2.5vw, 40px);
+    width: min(1017px, calc(100% - 260px));
+    margin-left: 58px;
     font-size: var(--fs-nav);
     line-height: 1.31;
   }
