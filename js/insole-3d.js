@@ -60,7 +60,11 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const MODEL_URL = new URL('../assets/models/insole-optimized.glb', import.meta.url).href;
-const DEFAULT_DRACO_PATH = 'https://unpkg.com/three@0.169.0/examples/jsm/libs/draco/gltf/';
+// Self-hosted decoder (three r169 is vendored under js/vendor/three). No CDN at runtime.
+const DEFAULT_DRACO_PATH = new URL(
+  './vendor/three/examples/jsm/libs/draco/gltf/',
+  import.meta.url,
+).href;
 
 const MOBILE_QUERY = '(max-width: 767px)';
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';

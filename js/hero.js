@@ -38,6 +38,7 @@ if (hero) {
   let currentP = 0;
   let frameId = 0;
   let idleId = 0;
+  let revealPoll = 0;
   let warmRequested = false;
   let loaded = document.readyState === "complete";
   let heroIO = null;
@@ -57,22 +58,22 @@ const STAGE_WINDOWS = {
     [0.10, 0.26, "1"],
     [0.26, 0.38, "2"],
     [0.38, 0.62, "3"],
-    [0.62, 0.96, "4"],
+    [0.62, 0.93, "4"],
   ],
   mobile: [
     [0.10, 0.27, "1"],
     [0.27, 0.40, "2"],
     [0.40, 0.64, "3"],
-    [0.64, 0.96, "4"],
+    [0.64, 0.93, "4"],
   ],
 };
 
-// Stage 04 fades out 0.90 → 0.96 while the model exits (0.90 → 1.00). From
-// 0.93 the complete opening frame returns with a cubic ease-out and is fully
-// back at p=1; once stage 04 is gone at 0.96 the visible links rejoin the tab
-// order, so they are focusable across 0.97–1.00.
+// Stage 04 fades out 0.90 → 0.93 while the model exits (0.90 → 1.00) and is
+// gone before the opening frame starts returning at 0.93. The intro ease reaches
+// 1 at p=1; the visible links rejoin the tab order at 0.96 (≈0.97) once the
+// frame is readable. No two heading blocks are ever on screen together.
 const EXIT_FADE_START = 0.90;
-const EXIT_FADE_END = 0.96;
+const EXIT_FADE_END = 0.93;
 const INTRO_RETURN_START = 0.93;
 const INTRO_FOCUS_AT = 0.96;
 
@@ -103,6 +104,7 @@ const INTRO_FOCUS_AT = 0.96;
   }
 
   function unpin() {
+    revealPoll++;
     hero.classList.remove("hero--pinned");
     hero.classList.add("hero--static");
     unbindScroll();
@@ -124,8 +126,18 @@ const INTRO_FOCUS_AT = 0.96;
 
   /* ------------------------------------------------------------------ progress */
 
+  function readProgress() {
+    if (!isPinned()) return 0;
+    const rect = hero.getBoundingClientRect();
+    const distance = hero.offsetHeight - sticky.offsetHeight;
+    return distance > 0 ? clamp01(-rect.top / distance) : 0;
+  }
+
   function onScroll() {
     warmInit();
+    // Cheap synchronous copy of the visibility/inert gate: a stalled rAF must
+    // never leave a hidden intro link in the tab order.
+    if (isPinned()) syncIntroGate(readProgress());
     if (frameId) return;
     frameId = requestAnimationFrame(() => {
       frameId = 0;
@@ -135,9 +147,7 @@ const INTRO_FOCUS_AT = 0.96;
 
   function computeProgress() {
     if (!isPinned()) return;
-    const rect = hero.getBoundingClientRect();
-    const distance = hero.offsetHeight - sticky.offsetHeight;
-    const p = distance > 0 ? clamp01(-rect.top / distance) : 0;
+    const p = readProgress();
 
     if (Math.abs(p - currentP) > 0.0004) {
       currentP = p;
@@ -153,9 +163,55 @@ const INTRO_FOCUS_AT = 0.96;
     });
   }
 
-  function applyStage(p) {
+  /**
+   * Captions are gated on canvasVisible(), so after an init/restart there may be
+   * no scroll event left to reveal them once the canvas fade completes. This
+   * readiness poll stops on the first visible frame (or after ~4 s) and re-runs
+   * the stage pass; the token cancels it across restarts/disposes.
+   */
+  function scheduleCaptionAlignment() {
+    const token = ++revealPoll;
+    let frames = 0;
+    const step = () => {
+      if (token !== revealPoll) return;
+      if (canvasVisible() || ++frames > 240) {
+        computeProgress();
+        return;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  /**
+   * Visibility/inert gate for the intro. Called synchronously from the scroll
+   * handler and again from the rAF pass (applyStage), so the tab order never
+   * depends on a frame being delivered.
+   */
+  function syncIntroGate(p) {
     const past = p >= 0.1;
     if (hero.classList.contains("is-past") !== past) hero.classList.toggle("is-past", past);
+
+    const returning = p >= INTRO_RETURN_START;
+    const t = returning ? clamp01((p - INTRO_RETURN_START) / (1 - INTRO_RETURN_START)) : 0;
+    const introReturn = 1 - Math.pow(1 - t, 3);
+    hero.classList.toggle("is-returning", returning);
+    if (returning) hero.style.setProperty("--intro-return", String(introReturn));
+    else hero.style.removeProperty("--intro-return");
+
+    if (introContent) introContent.toggleAttribute("inert", past && p < EXIT_FADE_END);
+    if (introBottom) introBottom.toggleAttribute("inert", past && p < INTRO_FOCUS_AT);
+  }
+
+  /** The first drawn frame is not enough: the canvas must actually be the visible image. */
+  function canvasVisible() {
+    if (!canvas || canvas.hidden || canvas.style.opacity !== "1") return false;
+    const opacity = parseFloat(getComputedStyle(canvas).opacity);
+    return Number.isFinite(opacity) && opacity >= 0.9;
+  }
+
+  function applyStage(p) {
+    syncIntroGate(p);
 
     let stage = "";
     const windows = isMobile() ? STAGE_WINDOWS.mobile : STAGE_WINDOWS.desktop;
@@ -166,13 +222,14 @@ const INTRO_FOCUS_AT = 0.96;
       }
     }
 
-    // While the poster is still the only image, no caption may contradict it.
-    if (!insole) stage = "";
+    // No caption may lead the image: gate on the canvas being visibly drawn.
+    if (!canvasVisible()) stage = "";
 
     if (hero.dataset.stage !== stage) hero.dataset.stage = stage;
     exposeStage(stage);
 
-    // Stage 04 fades out over 0.90 → 0.96 in step with the exiting model.
+    // Stage 04 fades out over 0.90 → 0.93 in step with the exiting model and is
+    // removed before the intro starts returning at 0.93.
     const exiting = p >= EXIT_FADE_START;
     hero.classList.toggle("is-exiting", exiting);
     if (lastStage) {
@@ -183,24 +240,19 @@ const INTRO_FOCUS_AT = 0.96;
         lastStage.style.opacity = "";
       }
     }
-
-    // The complete opening frame (eyebrow, lockup, tagline, subline, CTA row,
-    // "Zjistit víc", bubble, scroll label) returns 0.93 → 1.00. A cubic
-    // ease-out makes the frame readable while stage 04 is still dissolving.
-    const returning = p >= INTRO_RETURN_START;
-    const t = returning ? clamp01((p - INTRO_RETURN_START) / (1 - INTRO_RETURN_START)) : 0;
-    const introReturn = 1 - Math.pow(1 - t, 3);
-    hero.classList.toggle("is-returning", returning);
-    if (returning) hero.style.setProperty("--intro-return", String(introReturn));
-    else hero.style.removeProperty("--intro-return");
-
-    // Hidden intro content leaves the AT; hidden/faint links leave the tab
-    // order until the frame is restored at 0.96 (≈0.97). No focus() is called.
-    if (introContent) introContent.toggleAttribute("inert", past && p < EXIT_FADE_END);
-    if (introBottom) introBottom.toggleAttribute("inert", past && p < INTRO_FOCUS_AT);
   }
 
   /* --------------------------------------------------------------- 3D lifecycle */
+
+  /** Show the poster without a fade (used across init/restart so the box is never empty). */
+  function showPosterNow() {
+    if (!poster) return;
+    poster.style.transition = "none";
+    poster.style.opacity = "1";
+    // Flush the style so restoring the transition cannot animate from the old 0.
+    void poster.offsetWidth;
+    poster.style.transition = "";
+  }
 
   function nearViewport() {
     const rect = hero.getBoundingClientRect();
@@ -258,7 +310,7 @@ const INTRO_FOCUS_AT = 0.96;
 
     // Keep the poster in place until the new instance has drawn its first frame;
     // the module fades it out itself when ready.
-    if (poster) poster.style.opacity = "1";
+    showPosterNow();
     // The module measures the canvas box, so it must not be display:none anymore.
     // CSS keeps it at opacity 0 until the module has drawn its first frame.
     canvas.hidden = false;
@@ -289,6 +341,9 @@ const INTRO_FOCUS_AT = 0.96;
       // Recompute from the DOM: a scroll may have happened while the GLB loaded,
       // and the caption must reflect that position the moment the model is ready.
       computeProgress();
+      // The canvas is still fading in at this point (caption gated); reveal the
+      // matching caption as soon as the canvas is visibly the image.
+      scheduleCaptionAlignment();
 
       // The viewport may have crossed the breakpoint while the GLB was loading.
       if (breakpoint() !== target) window.setTimeout(restart, 0);
@@ -301,6 +356,7 @@ const INTRO_FOCUS_AT = 0.96;
 
   function disposeInsole() {
     generation++;
+    revealPoll++;
     if (insole) {
       try {
         insole.dispose();
@@ -322,7 +378,7 @@ const INTRO_FOCUS_AT = 0.96;
       canvas.hidden = true;
       canvas.style.opacity = "0";
     }
-    if (poster) poster.style.opacity = "1";
+    showPosterNow();
     unpin();
   }
 
@@ -340,7 +396,7 @@ const INTRO_FOCUS_AT = 0.96;
     const p = currentP;
     disposeInsole();
     freshCanvas();
-    if (poster) poster.style.opacity = "1";
+    showPosterNow();
     currentP = p;
     scheduleInit();
   }
