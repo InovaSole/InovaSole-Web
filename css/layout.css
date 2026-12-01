@@ -49,8 +49,9 @@
 
 .wordmark {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0;
+  align-items: center;
+  gap: 10px;
+  flex: none;
   font-size: 16px;
   line-height: 21px;
   letter-spacing: -0.0125em;
@@ -58,11 +59,24 @@
   white-space: nowrap;
 }
 
-.wordmark span {
+.brand-mark {
+  display: block;
+  flex: none;
+  height: 26px;
+  width: auto;
+  object-fit: contain;
+}
+
+.wordmark__name {
+  color: var(--text);
+}
+
+.wordmark__name span {
   color: var(--accent);
 }
 
 .wordmark__dot {
+  display: inline-block;
   width: 5px;
   height: 5px;
   margin-left: 4px;
@@ -338,6 +352,17 @@ body.is-menu-open {
 
 .site-footer__legal {
   order: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-footer__mark {
+  display: block;
+  flex: none;
+  height: 24px;
+  width: auto;
+  object-fit: contain;
 }
 
 .bubble {
@@ -376,6 +401,10 @@ body.is-menu-open {
   .wordmark {
     font-size: 20px;
     line-height: 26px;
+  }
+
+  .brand-mark {
+    height: 30px;
   }
 
   .site-footer__inner {
@@ -419,10 +448,6 @@ body.is-menu-open {
 }
 
 @media (min-width: 1200px) {
-  .wordmark {
-    display: none;
-  }
-
   .menu-toggle {
     display: none;
   }
@@ -438,9 +463,10 @@ body.is-menu-open {
 
   .site-nav {
     display: flex;
+    flex: 1 1 auto;
     justify-content: space-between;
-    width: min(1017px, calc(100% - 260px));
-    margin-left: clamp(0px, 7.57vw, 109px);
+    width: auto;
+    margin-left: clamp(24px, 2.5vw, 40px);
     font-size: var(--fs-nav);
     line-height: 1.31;
   }

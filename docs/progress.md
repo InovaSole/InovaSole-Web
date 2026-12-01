@@ -32,6 +32,9 @@ Nothing was merged into `main`, nothing was deployed, no force-push was performe
 - Accessibility: single `<h1>` per page, landmarks, skip link, mobile menu with `aria-expanded` / `inert` / Escape / focus return, visible focus rings, `prefers-reduced-motion`.
 - SEO: per-page title, description, canonical, OG/Twitter, `sitemap.xml`, `robots.txt`, `404.html`.
 
+### Brand mark
+- The owner supplied `Logo iS 03 – monoline (šikmé střihy).svg`. It now drives the header lockup (mark + InovaSole), the footer mark, and every favicon/app icon (SVG, 96/180/192/512 PNG, `favicon.ico`), all generated from the same path in `assets/logo/`.
+
 ### Typography
 - Local `InovaSole font` (variable, wght 300–500) instanced to Light 300 and Medium 500, subset to Latin + Latin Extended, converted to WOFF2 (~28 KB each) in `assets/fonts/`. The original TTF is **not** published.
 
