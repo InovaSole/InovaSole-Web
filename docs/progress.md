@@ -38,8 +38,8 @@ Nothing was merged into `main`, nothing was deployed, no force-push was performe
 ### 3D
 - `assets/models/insole-optimized.glb`: 3.45 MB → **779 KB** (Draco geometry, WebP normal maps, transmission material removed), 84 animation clips preserved bit-exactly (19-point verification, max delta 0).
 - `js/insole-3d.js` drives the original animation by scrubbing one merged clip from scroll progress. No timers, fully reversible, deterministic camera.
-- Desktop: pinned hero, 240 svh of scroll, model opens → internals → components → closes → exits, then the hero returns and the section releases.
-- Mobile: model stays at the Figma position for the whole sequence and never leaves the composition.
+- Desktop: no captions. The model is sticky on the right and accompanies the intro, "Nápady se nepostaví samy. My je stavíme." and "Myslet dál, než co existuje." while those blocks scroll past it on the left. It opens → shows internals → components → closes → exits, then the section releases.
+- Mobile: the model is pinned inside the hero only, at the Figma position, never leaves the composition; the intro stays visible while the model animates in place. No captions at any breakpoint.
 - Fallbacks: `prefers-reduced-motion` and missing WebGL both degrade to a static poster with no pin and no long empty scroll.
 
 ### Fixed from the audits
@@ -49,6 +49,11 @@ Nothing was merged into `main`, nothing was deployed, no force-push was performe
 - Mobile model framing fixed (the old demo cropped the insole on both sides).
 - Exit shadow blob fixed.
 - three.js and the Draco decoder vendored locally — **zero third-party requests** at runtime.
+
+### Content layout changes requested by the owner
+- The four scroll captions were removed; the animation now runs alongside the "Kdo jsme" and "Vize" sections.
+- The exploded-insole image was removed from the "Kdo jsme" block on Home (it remains in the Prototyp gallery and on `produkt.html`, where it illustrates the layers).
+- The sketch was removed from the "Vize" block on Home and is preserved on `o-nas.html` and in the Prototyp gallery.
 
 ### Content
 - Czech copy written natively for the Figma structure, not translated from the English.

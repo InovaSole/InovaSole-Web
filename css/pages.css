@@ -4,10 +4,13 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Hero (Home) — Figma 24:7461, box contract in docs/3d-animation-spec.md §11.2
+   Home sequence — the 3D media layer runs alongside the intro, "Kdo jsme" and
+   "Vize" on desktop (>=1024). Static by default; js/hero.js adds
+   .hero--pinned for the live sticky contract so no-JS / reduced motion stays
+   on the opening frame with no extra dead scroll.
    -------------------------------------------------------------------------- */
 
-.hero {
+.sequence {
   position: relative;
   --hero-inset: 24px;
   --hero-pad-top: 106px;
@@ -16,30 +19,60 @@
   background-size: var(--dot-size);
 }
 
-/* Static by default; js/hero.js adds .hero--pinned when pinning is safe, so a
-   no-JS or reduced-motion visitor never gets 240svh of empty scroll. */
-.hero__sticky {
-  position: relative;
+.sequence__media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background-color: var(--bg);
-  background-image: var(--dot);
-  background-size: var(--dot-size);
+  pointer-events: none;
 }
 
-.hero--pinned {
-  height: calc(100vh + 240vh);
-  height: calc(100svh + 240svh);
+.hero-intro {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
 }
 
-.hero--pinned .hero__sticky {
+.hero-intro__viewport {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  height: 100svh;
+}
+
+.hero--pinned .sequence__media {
   position: sticky;
-  top: 0;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
 }
 
-.hero--static {
-  height: auto;
+@media (max-width: 1023px) {
+  .hero--pinned .hero-intro {
+    height: 340vh;
+    height: 340svh;
+  }
+
+  .hero--pinned .hero-intro__viewport {
+    position: sticky;
+    top: 0;
+  }
+
+  /* Inside the viewport the media is placed by the sticky viewport itself, so
+     it must not stick to the page independently. */
+  .hero--pinned .hero-intro__viewport .sequence__media {
+    position: absolute;
+    margin-bottom: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero--pinned .hero-intro {
+    display: contents;
+  }
 }
 
 .hero__media {
@@ -252,107 +285,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   Hero scroll sequence — intro fade + captions (driven by js/hero.js)
-   -------------------------------------------------------------------------- */
-
-.hero__content,
-.hero__bottom,
-.hero__scroll {
-  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0s;
-}
-
-.hero__bubble {
-  transition:
-    background 0.2s var(--ease), opacity 0.18s var(--ease), transform 0.18s var(--ease),
-    visibility 0s;
-}
-
-.hero.is-past .hero__content,
-.hero.is-past .hero__bottom,
-.hero.is-past .hero__bubble,
-.hero.is-past .hero__scroll {
-  opacity: 0;
-  transform: translateY(-10px);
-  visibility: hidden;
-  pointer-events: none;
-  transition:
-    opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0s 0.18s;
-}
-
-/* The pinned sequence ends on the complete opening frame: stage 04 and the
-   model leave, then the intro returns as one block. --intro-return is set by
-   js/hero.js; the four blocks share it so they fade in together. */
-.hero.is-returning .hero__content,
-.hero.is-returning .hero__bottom,
-.hero.is-returning .hero__bubble,
-.hero.is-returning .hero__scroll {
-  opacity: var(--intro-return, 1);
-  transform: none;
-  visibility: visible;
-  pointer-events: auto;
-  transition: none;
-}
-
-.hero__stages {
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  top: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 560px);
-  padding-inline: var(--hero-inset);
-  padding-top: var(--hero-pad-top);
-  pointer-events: none;
-}
-
-.stage {
-  grid-area: 1 / 1;
-  display: grid;
-  gap: 10px;
-  align-content: start;
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
-}
-
-.hero[data-stage="1"] .stage:nth-child(1),
-.hero[data-stage="2"] .stage:nth-child(2),
-.hero[data-stage="3"] .stage:nth-child(3),
-.hero[data-stage="4"] .stage:nth-child(4) {
-  opacity: 1;
-  transform: none;
-}
-
-/* Stage 04 is faded by scroll progress during the exit (js/hero.js sets the
-   inline opacity); a CSS transition would lag behind the model. */
-.hero.is-exiting .stage:nth-child(4) {
-  transition: none;
-}
-
-.stage__index {
-  font-size: var(--fs-eyebrow);
-  line-height: 1.2;
-  letter-spacing: var(--ls-eyebrow);
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.stage__title {
-  font-size: 46px;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  color: var(--text);
-}
-
-.stage__body {
-  max-width: 420px;
-  font-size: 17px;
-  line-height: 27px;
-  color: var(--text-2);
-}
-
-/* --------------------------------------------------------------------------
    Generic page hero (About / Prototype / Team / Contact)
    -------------------------------------------------------------------------- */
 
@@ -414,42 +346,9 @@
   order: 1;
 }
 
-.who__media {
-  position: relative;
-  order: 2;
-  aspect-ratio: 342 / 210;
-}
-
 .who__stats {
   order: 3;
   margin-top: 0;
-}
-
-.who__media img {
-  object-fit: cover;
-  object-position: center;
-}
-
-.who__media--exploded {
-  margin-inline: 0;
-  aspect-ratio: 342 / 210;
-  background: transparent;
-}
-
-.who__media--exploded img {
-  object-fit: contain;
-}
-
-.who__caption {
-  margin-top: 12px;
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-2);
-}
-
-.surface-light .who__caption {
-  color: var(--ink-muted-strong);
 }
 
 /* --------------------------------------------------------------------------
@@ -459,34 +358,6 @@
 .vision__layout {
   display: grid;
   gap: 32px;
-}
-
-.vision__media {
-  position: relative;
-  margin-inline: calc(-1 * var(--pad));
-  aspect-ratio: 590 / 360;
-  overflow: hidden;
-}
-
-.vision__media img {
-  object-fit: cover;
-  object-position: center 45%;
-}
-
-.surface-light .vision__media img {
-  mix-blend-mode: multiply;
-}
-
-.vision__tag {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  padding: 7px 12px;
-  background: var(--accent);
-  color: var(--ink);
-  font-size: 9px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .vision__divider {
@@ -932,7 +803,7 @@
    -------------------------------------------------------------------------- */
 
 @media (min-width: 768px) {
-  .hero {
+  .sequence {
     --hero-inset: clamp(24px, 7.29vw, 105px);
     --hero-pad-top: 150px;
   }
@@ -962,10 +833,6 @@
     font-size: clamp(16px, calc(0.952vw + 10.29px), 24px);
     font-size: min(clamp(16px, calc(0.952vw + 10.29px), 24px), 2.667svh);
     color: var(--white);
-  }
-
-  .hero__stages {
-    grid-template-columns: minmax(0, min(560px, calc(69.11vw - var(--hero-inset) - 24px)));
   }
 
   .hero__bottom {
@@ -1012,48 +879,6 @@
 
   .hero__scroll {
     display: none;
-  }
-
-  .who__layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-    grid-template-areas:
-      "text media"
-      "stats media";
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    gap: clamp(24px, 3vw, 40px) clamp(32px, 4vw, 64px);
-  }
-
-  .who__text {
-    grid-area: text;
-  }
-
-  .who__media {
-    grid-area: media;
-    align-self: center;
-    margin-inline: 0;
-    aspect-ratio: 737 / 579;
-  }
-
-  .who__media--exploded {
-    aspect-ratio: 737 / 579;
-  }
-
-  .who__stats {
-    grid-area: stats;
-    margin-top: 0;
-    align-self: start;
-  }
-
-  .vision__layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: end;
-    gap: clamp(32px, 4vw, 60px);
-  }
-
-  .vision__media {
-    margin-inline: 0;
-    align-self: start;
   }
 
   .proto__layout {
@@ -1136,7 +961,7 @@
    -------------------------------------------------------------------------- */
 
 @media (min-width: 1024px) {
-  .hero {
+  .sequence {
     --hero-pad-top: clamp(150px, calc(34.7vw - 300px), 200px);
     --hero-pad-top: min(clamp(150px, calc(34.7vw - 300px), 200px), 22.222svh);
   }
@@ -1174,10 +999,6 @@
 }
 
 @media (min-width: 1200px) {
-  .hero__stage {
-    min-height: 0;
-  }
-
   .hero__bottom {
     bottom: clamp(96px, 9.6vw, 138px);
     bottom: min(clamp(96px, 9.6vw, 138px), 15.333svh);
@@ -1190,25 +1011,6 @@
 
   .page-hero__lead {
     margin-top: 8px;
-  }
-
-  .who__layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 120px;
-  }
-
-  .who__media {
-    aspect-ratio: 737 / 579;
-  }
-
-  .vision__layout {
-    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-    gap: 88px;
-  }
-
-  .vision__media {
-    aspect-ratio: 590 / 360;
-    margin-top: -8%;
   }
 
   .proto__layout {
@@ -1242,7 +1044,7 @@
 }
 
 @media (min-width: 1440px) {
-  .hero {
+  .sequence {
     --hero-inset: 105px;
   }
 }
@@ -1250,7 +1052,7 @@
 /* Above 1440 the page content is centred; the hero keeps its 33px inset inside
    the same 1296px container instead of staying pinned to x=105. */
 @media (min-width: 1441px) {
-  .hero {
+  .sequence {
     --hero-inset: calc((100vw - var(--content-max)) / 2 + 33px);
   }
 }
@@ -1270,31 +1072,6 @@
 
   .hero__poster {
     object-fit: contain;
-  }
-
-  .hero__stages {
-    grid-template-columns: minmax(0, 1fr);
-    padding-top: 140px;
-  }
-
-  .stage {
-    max-width: 320px;
-  }
-
-  .stage__title {
-    font-size: 30px;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-
-  .stage__body {
-    max-width: 300px;
-    font-size: 14px;
-    line-height: 21px;
-  }
-
-  .vision__media {
-    margin-inline: calc(-1 * var(--pad));
   }
 
   .proto-hero__visual {
@@ -1409,5 +1186,67 @@
 @media (max-width: 767px) {
   .bubble {
     display: none;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Sequence layout — text on the left; the sticky media keeps the right
+   -------------------------------------------------------------------------- */
+
+/* <1024: the who/vision are ordinary full-width sections under the intro. */
+@media (max-width: 1023px) {
+  .who__layout,
+  .vision__layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+  }
+
+  .who__text,
+  .who__stats {
+    grid-area: auto;
+  }
+
+  .who__stats {
+    margin-top: clamp(24px, 4vw, 40px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero--pinned {
+    --sequence-left: min(
+      600px,
+      calc(47.9963vw - max(var(--pad), (100vw - var(--content-max)) / 2) - 32px)
+    );
+  }
+
+  .hero--pinned .who,
+  .hero--pinned .vision {
+    position: relative;
+    z-index: 1;
+    min-height: 90svh;
+    background-color: transparent;
+    background-image: none;
+  }
+
+  .hero--pinned .who__layout,
+  .hero--pinned .vision__layout {
+    display: block;
+    max-width: var(--sequence-left);
+  }
+
+  .hero--pinned .who__stats,
+  .hero--pinned .vision__divider,
+  .hero--pinned .vision .stats {
+    max-width: var(--sequence-left);
+  }
+
+  .hero--pinned .who__stats {
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+
+  /* Four proof items read better as 2×2 in the ~600 px left column. */
+  .hero--pinned .vision .stats--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

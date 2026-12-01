@@ -131,11 +131,12 @@
     </div>
 
     <main id="main">
-      <!-- Hero — Figma 24:7461. The media box is the WebGL integration point
-           (js/insole-3d.js); js/hero.js adds the pin and drives progress. -->
-      <section class="hero" id="hero" aria-labelledby="hero-title">
-        <div class="hero__sticky">
-          <div class="hero__media" data-hero-media>
+      <!-- Sequence — the sticky 3D media layer spans the intro, "Kdo jsme" and
+           "Vize" on desktop (>=1024). js/hero.js drives the model from this
+           sequence's progress; below 1024 the model is pinned only in the intro. -->
+      <div class="sequence" id="hero">
+          <div class="sequence__media">
+            <div class="hero__media" data-hero-media>
             <img
               class="hero__poster"
               id="insole-poster"
@@ -157,7 +158,10 @@
                  stays at opacity 0 until the module draws its first frame. -->
             <canvas class="hero-canvas" id="insole-canvas" aria-hidden="true" hidden></canvas>
           </div>
+          </div>
 
+        <section class="hero-intro" id="top" aria-labelledby="hero-title">
+          <div class="hero-intro__viewport">
           <div class="hero__content">
             <p class="eyebrow hero__eyebrow" data-i18n="home.hero.eyebrow">
               PROTOTYP VE VÝVOJI — OSTRAVA
@@ -169,29 +173,6 @@
             <p class="hero__subline" data-i18n="home.hero.subline">
               Chytrá běžecká vložka, která měří tlak pod chodidlem a ukazuje, jak skutečně běháte.
             </p>
-          </div>
-
-          <div class="hero__stages">
-            <article class="stage" aria-hidden="true">
-              <p class="stage__index">01</p>
-              <h2 class="stage__title" data-i18n="home.stage1.title">Zavřená. Připravená.</h2>
-              <p class="stage__body" data-i18n="home.stage1.body">Než uděláte krok.</p>
-            </article>
-            <article class="stage" aria-hidden="true">
-              <p class="stage__index">02</p>
-              <h2 class="stage__title" data-i18n="home.stage2.title">Otevírá se konstrukce.</h2>
-              <p class="stage__body" data-i18n="home.stage2.body">Uvnitř vložky.</p>
-            </article>
-            <article class="stage" aria-hidden="true">
-              <p class="stage__index">03</p>
-              <h2 class="stage__title" data-i18n="home.stage3.title">Senzory, deska, data.</h2>
-              <p class="stage__body" data-i18n="home.stage3.body">Takhle to funguje.</p>
-            </article>
-            <article class="stage" aria-hidden="true">
-              <p class="stage__index">04</p>
-              <h2 class="stage__title" data-i18n="home.stage4.title">Zpátky do kroku.</h2>
-              <p class="stage__body" data-i18n="home.stage4.body">A jde se běžet.</p>
-            </article>
           </div>
 
           <div class="hero__bottom">
@@ -226,8 +207,8 @@
           <p class="hero__scroll" aria-hidden="true">
             <span data-i18n="home.hero.scroll">POSUNOUT</span>
           </p>
-        </div>
-      </section>
+          </div>
+        </section>
 
       <!-- 01 — Kdo jsme -->
       <section class="section who" id="kdo-jsme" aria-labelledby="who-title">
@@ -265,19 +246,6 @@
               </div>
             </div>
 
-            <figure class="who__media who__media--exploded">
-              <img
-                src="assets/images/insole-exploded-1100.webp"
-                srcset="assets/images/insole-exploded-560.webp 560w, assets/images/insole-exploded-1100.webp 1100w"
-                sizes="(max-width: 767px) 342px, (max-width: 1199px) 40vw, 560px"
-                width="1060"
-                height="578"
-                loading="lazy"
-                decoding="async"
-                alt="Řez vložkou SoleSens s ohebnou deskou a senzory."
-                data-i18n-alt="img.exploded.alt"
-              />
-            </figure>
           </div>
         </div>
       </section>
@@ -300,20 +268,6 @@
               </div>
             </div>
 
-            <figure class="vision__media">
-              <img
-                src="assets/images/sketch-1600.webp"
-                srcset="assets/images/sketch-800.webp 800w, assets/images/sketch-1600.webp 1600w"
-                sizes="(max-width: 767px) 100vw, 41vw"
-                width="1600"
-                height="668"
-                loading="lazy"
-                decoding="async"
-                alt="První ručně kreslené náčrty vložky SoleSens."
-                data-i18n-alt="img.sketch.alt"
-              />
-              <figcaption class="vision__tag" data-i18n="home.vision.tag">PRVNÍ NÁČRTY</figcaption>
-            </figure>
           </div>
 
           <div class="vision__divider" aria-hidden="true"></div>
@@ -338,6 +292,7 @@
           </div>
         </div>
       </section>
+      </div>
 
       <!-- 03 — Prototyp -->
       <section class="section proto" id="prototyp" aria-labelledby="proto-title">

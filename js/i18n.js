@@ -48,14 +48,6 @@ const EN_TEXT = {
   "home.hero.ctaMobile": "CONTACT — LET’S CONNECT",
   "home.hero.scroll": "SCROLL",
 
-  "home.stage1.title": "Closed. Ready.",
-  "home.stage1.body": "Before you take a step.",
-  "home.stage2.title": "The build opens up.",
-  "home.stage2.body": "Inside the insole.",
-  "home.stage3.title": "Sensors, board, data.",
-  "home.stage3.body": "This is how it works.",
-  "home.stage4.title": "Back to the step.",
-  "home.stage4.body": "Now go run.",
   "hero.insole.alt":
     "The SoleSens smart running insole — a prototype with a flexible board and a matrix of pressure sensors.",
 
@@ -74,7 +66,6 @@ const EN_TEXT = {
   "home.vision.title2": "what exists.",
   "home.vision.body":
     "We question the obvious approach and look for another one. Not because it looks clever, but because some problems need a different answer.",
-  "home.vision.tag": "FIRST SKETCHES",
   "home.vision.proof1": "2025–26",
   "home.vision.proof2": "national final 2026",
   "home.vision.proof2.value": "4th overall",
