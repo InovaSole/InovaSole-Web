@@ -60,8 +60,20 @@
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/pages.css" />
 
+    <!-- three r169 for the hero insole module (js/insole-3d.js). Must come before
+         the first module script. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+
     <script type="module" src="js/nav.js"></script>
     <script type="module" src="js/reveal.js"></script>
+    <script type="module" src="js/hero.js"></script>
   </head>
 
   <body data-page="home">
@@ -119,10 +131,10 @@
     </div>
 
     <main id="main">
-      <!-- Hero — Figma 24:7461. The media box is the integration point for the
-           3D insole (js/insole-3d.js). Poster only at this stage. -->
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero__stage">
+      <!-- Hero — Figma 24:7461. The media box is the WebGL integration point
+           (js/insole-3d.js); js/hero.js adds the pin and drives progress. -->
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <div class="hero__sticky">
           <div class="hero__media" data-hero-media>
             <img
               class="hero__poster"
@@ -141,9 +153,9 @@
               fetchpriority="high"
               decoding="async"
             />
-            <!-- Stage B keeps the poster only. The 3D stage removes [hidden]
-                 before initInsole3D() and lets the module fade the canvas in. -->
-            <canvas class="hero-canvas" id="insole-canvas" hidden></canvas>
+            <!-- The 3D stage removes [hidden] before initInsole3D(); the canvas
+                 stays at opacity 0 until the module draws its first frame. -->
+            <canvas class="hero-canvas" id="insole-canvas" aria-hidden="true" hidden></canvas>
           </div>
 
           <div class="hero__content">
@@ -157,6 +169,29 @@
             <p class="hero__subline" data-i18n="home.hero.subline">
               Chytrá běžecká vložka, která měří tlak pod chodidlem a ukazuje, jak skutečně běháte.
             </p>
+          </div>
+
+          <div class="hero__stages">
+            <article class="stage">
+              <p class="stage__index">01</p>
+              <h2 class="stage__title" data-i18n="home.stage1.title">Zavřená. Připravená.</h2>
+              <p class="stage__body" data-i18n="home.stage1.body">Než uděláte krok.</p>
+            </article>
+            <article class="stage">
+              <p class="stage__index">02</p>
+              <h2 class="stage__title" data-i18n="home.stage2.title">Otevírá se konstrukce.</h2>
+              <p class="stage__body" data-i18n="home.stage2.body">Uvnitř vložky.</p>
+            </article>
+            <article class="stage">
+              <p class="stage__index">03</p>
+              <h2 class="stage__title" data-i18n="home.stage3.title">Senzory, deska, data.</h2>
+              <p class="stage__body" data-i18n="home.stage3.body">Takhle to funguje.</p>
+            </article>
+            <article class="stage">
+              <p class="stage__index">04</p>
+              <h2 class="stage__title" data-i18n="home.stage4.title">Zpátky do kroku.</h2>
+              <p class="stage__body" data-i18n="home.stage4.body">A jde se běžet.</p>
+            </article>
           </div>
 
           <div class="hero__bottom">

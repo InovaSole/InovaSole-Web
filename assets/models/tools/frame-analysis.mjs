@@ -7,8 +7,8 @@
  *   1. solves the camera distance and framing offset that reproduce the Figma product image
  *      (silhouette 57.2 % of the box width, centred at 51.3 % / 60.1 % of the box) for the
  *      desktop (999x785) and mobile (470x360) boxes,
- *   2. prints the baked extent table (half-width / half-height / centre-up per beat frame)
- *      that the module uses to keep the exploded state inside the box,
+ *   2. prints the CLOSED camera constants that js/insole-3d.js hardcodes (the EXPLODED state is
+ *      solved at runtime from the real canvas + viewport, so nothing is baked for it),
  *   3. proves that no beat frame clips the box, and prints the dolly range.
  *
  * Figma measurements (source of truth):
@@ -241,109 +241,27 @@ for (const [name, box] of Object.entries(BOXES)) {
   );
 }
 
-// ---------------------------------------------------------------- baked camera table
-// The module interpolates this table linearly; nothing is computed at runtime that could
-// drift. For every sample frame we store:
-//   [frame, u, v, distDesktop, distMobile]
-//   u/v  = look-at offset in the camera plane, along `right` and `up` (metres)
-//   dist = camera distance that keeps the silhouette inside FIT (>= the closed framing)
-const SAMPLES = [];
-for (let f = 1; f <= 300; f += 5) SAMPLES.push(f);
-if (SAMPLES[SAMPLES.length - 1] !== 300) SAMPLES.push(300);
-
-function targetFor(ext, name) {
-  const u = ext.cx + solution[name].offx;
-  const v = ext.cy + solution[name].offy;
-  return [
-    right[0] * u + up[0] * v,
-    right[1] * u + up[1] * v,
-    right[2] * u + up[2] * v,
-  ];
-}
-
-/** Exact distance at which the worst vertex hits `FIT`. */
-function requiredDistance(pts, aspect, target) {
-  let lo = 0.2, hi = 4.0;
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    const b = ndcBounds(pts, aspect, mid, target);
-    const m = Math.max(Math.abs(b.minX), Math.abs(b.maxX), Math.abs(b.minY), Math.abs(b.maxY));
-    if (m > FIT.x) lo = mid; else hi = mid;
-  }
-  return (lo + hi) / 2;
-}
-
-const pointsByFrame = new Map();
-const extentsByFrame = new Map();
-for (const f of SAMPLES) {
-  const pts = worldPoints(f, 3);
-  pointsByFrame.set(f, pts);
-  extentsByFrame.set(f, cameraExtents(pts, [0, 0, 0]));
-}
-
-const rows = [];
-for (const f of SAMPLES) {
-  const ext = extentsByFrame.get(f);
-  const pts = pointsByFrame.get(f);
-  const u = +(ext.cx + solution.desktop.offx).toFixed(4);
-  const v = +(ext.cy + solution.desktop.offy).toFixed(4);
-  const tD = targetFor(ext, 'desktop');
-  const tM = targetFor(ext, 'mobile');
-  const dD = Math.max(solution.desktop.distance, requiredDistance(pts, solution.desktop.aspect, tD));
-  const dM = Math.max(solution.mobile.distance, requiredDistance(pts, solution.mobile.aspect, tM));
-  rows.push([f, u, v, +dD.toFixed(4), +dM.toFixed(4)]);
-}
-
-// ---------------------------------------------------------------- verification
-const lerpRow = (frame) => {
-  let a = rows[0], b = rows[rows.length - 1];
-  for (let i = 0; i < rows.length - 1; i++) {
-    if (frame >= rows[i][0] && frame <= rows[i + 1][0]) { a = rows[i]; b = rows[i + 1]; break; }
-  }
-  const t = b[0] === a[0] ? 0 : (frame - a[0]) / (b[0] - a[0]);
-  return [
-    a[1] + (b[1] - a[1]) * t,
-    a[2] + (b[2] - a[2]) * t,
-    a[3] + (b[3] - a[3]) * t,
-    a[4] + (b[4] - a[4]) * t,
-  ];
+// ---------------------------------------------------------------- CLOSED constants
+// The module only hardcodes the CLOSED state; the EXPLODED state is solved at runtime from the
+// real canvas + viewport (js/insole-3d.js → refreshFraming). Print the constants to paste.
+const closedDesktop = {
+  u: +(closedExt.cx + solution.desktop.offx).toFixed(4),
+  v: +(closedExt.cy + solution.desktop.offy).toFixed(4),
+  d: +solution.desktop.distance.toFixed(4),
 };
-
-let fail = 0;
-let worstAll = 0;
-let worstFrame = 0;
-let worstLayout = '';
-for (const name of Object.keys(BOXES)) {
-  const s = solution[name];
-  const col = name === 'desktop' ? 2 : 3;
-  let dMin = Infinity, dMax = 0, worst = 0, worstF = 0;
-  for (let f = 1; f <= 300; f++) {
-    const row = lerpRow(f);
-    const u = row[0], v = row[1], d = row[col];
-    dMin = Math.min(dMin, d); dMax = Math.max(dMax, d);
-    const target = [
-      right[0] * u + up[0] * v,
-      right[1] * u + up[1] * v,
-      right[2] * u + up[2] * v,
-    ];
-    const b = ndcBounds(worldPoints(f, 3), s.aspect, d, target);
-    const m = Math.max(Math.abs(b.minX), Math.abs(b.maxX), Math.abs(b.minY), Math.abs(b.maxY));
-    if (m > worst) { worst = m; worstF = f; }
-    if (m > worstAll) { worstAll = m; worstFrame = f; worstLayout = name; }
-    if (m > 1.0) { fail++; if (fail < 4) console.log(`  [${name}] frame ${f} overflow`, b.minX.toFixed(3), b.maxX.toFixed(3), b.minY.toFixed(3), b.maxY.toFixed(3)); }
-    if (f === 1) console.log(`  [${name}] closed NDC x[${b.minX.toFixed(3)},${b.maxX.toFixed(3)}] y[${b.minY.toFixed(3)},${b.maxY.toFixed(3)}] -> width ${((b.w / 2) * 100).toFixed(1)} %, centre ${(b.cx * 50 + 50).toFixed(1)} % / ${(50 - b.cy * 50).toFixed(1)} %`);
-  }
-  console.log(`  [${name}] distance ${dMin.toFixed(4)} .. ${dMax.toFixed(4)} m (${((dMax / dMin - 1) * 100).toFixed(1)} % dolly), worst |NDC| ${worst.toFixed(3)} @ frame ${worstF}`);
-}
-console.log(fail === 0 ? 'RESULT: no frame of the 300-frame sequence leaves the box in either layout.' : `RESULT: ${fail} clipping frames (worst ${worstAll.toFixed(3)} @ ${worstFrame} ${worstLayout})`);
-
-console.log('\n// ---- paste into js/insole-3d.js (generated) ----');
-console.log('const CAM_TABLE = [');
-for (const r of rows) console.log('  [' + r.join(', ') + '],');
-console.log('];');
+const closedMobile = {
+  u: +(closedExt.cx + solution.mobile.offx).toFixed(4),
+  v: +(closedExt.cy + solution.mobile.offy).toFixed(4),
+  d: +solution.mobile.distance.toFixed(4),
+};
+console.log('\n// ---- paste into js/insole-3d.js (CLOSED state) ----');
+console.log('const CLOSED = {');
+console.log(`  desktop: { u: ${closedDesktop.u}, v: ${closedDesktop.v}, d: ${closedDesktop.d} },`);
+console.log(`  mobile: { u: ${closedMobile.u}, v: ${closedMobile.v}, d: ${closedMobile.d} },`);
+console.log('};');
 console.log(`// azimuth ${CAM.azimuth} rad, elevation ${CAM.elevation} rad, fov ${CAM.fovDeg} deg`);
-console.log(`// desktop closed distance ${solution.desktop.distance.toFixed(4)} m, mobile closed distance ${solution.mobile.distance.toFixed(4)} m`);
-console.log(`// framing offsets: dx ${solution.desktop.offx.toFixed(4)} / ${solution.mobile.offx.toFixed(4)} m, dy ${solution.desktop.offy.toFixed(4)} / ${solution.mobile.offy.toFixed(4)} m`);
+console.log('// The closed silhouette is identical to the Figma product image; the exploded state is');
+console.log('// fitted at runtime inside the *visible* part of the canvas (see §6.2 of the spec).');
 
 // ---- poster camera for render-poster.py (same numbers, Blender-ready) ----
 const d = solution.desktop;

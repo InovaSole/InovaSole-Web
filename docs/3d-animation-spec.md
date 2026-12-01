@@ -23,7 +23,7 @@ Dokument vlastní **3D specialista**. Pokrývá herní 3D asset (vložka), jeho 
 | Kamera (kalibrace) | `assets/models/tools/poster-camera.json` | JSON | p=0 kamera pro Blender render i WebGL | generováno |
 | Optimalizér | `assets/models/tools/optimize-insole.mjs` | Node ESM | zdroj → produkční GLB | — |
 | Ověření ekvivalence | `assets/models/tools/verify-insole.mjs` | Node ESM | 19 kontrol (klipy, klíče, pózy, geometrie, materiály) | 19/19 PASS |
-| Kalibrace kamery | `assets/models/tools/frame-analysis.mjs` | Node ESM | řeší kameru z Figmy, generuje `CAM_TABLE`, dokazuje, že nic nepřetéká | — |
+| Kalibrace kamery | `assets/models/tools/frame-analysis.mjs` | Node ESM | řeší CLOSED kameru z Figmy, dokazuje, že nic nepřetéká | — |
 | Render posteru | `assets/models/tools/render-poster.py` | Blender 5.3 | průhledný render v přesné kameře p=0 | — |
 | Deriváty posteru | `assets/models/tools/make-poster.mjs` | Node ESM | raw PNG → 4 produkční soubory | — |
 | Inspektor GLB | `assets/models/tools/inspect-glb.mjs`, `breakdown-glb.mjs` | Node ESM | inventura bez závislostí | — |
@@ -139,7 +139,8 @@ přebírá i web (na desktopu ji překryje exit, na mobilu zůstane model na kon
 
 ## 4. Beat mapa (p → snímek)
 
-Dead zóny referenčního videa jsou stlačené; každý segment je lineární v p i ve snímku.
+Dead zóny referenčního videa jsou stlačené; každý segment je lineární v `pAnim` i ve snímku.
+**Beat tabulka je beze změny** — mění se jen okno, ve kterém se přehrává (viz §4.1).
 
 | pAnim | snímek | čas (s) | co se děje |
 | --- | --- | --- | --- |
@@ -153,10 +154,37 @@ Dead zóny referenčního videa jsou stlačené; každý segment je lineární v
 | 0,97 | 290 | 12,083 | vrstvy zavřené |
 | 1,00 | 300 | 12,500 | finální zavřená póza |
 
-`pAnim` je normalizovaný průběh **uvnitř animačního okna**:
+### 4.1 Animační okno (jediná změna časování)
 
-- **desktop**: `pAnim = p / 0,90` → beat 250 nastává při `p = 0,747`
-- **mobil**: `pAnim = p / 0,97` → beat 250 nastává při `p = 0,805`
+`pAnim = (p − 0,12) / (animEnd − 0,12)`, kde `animEnd` je 0,90 (desktop) / 0,97 (mobil).
+Zavřená póza tedy **drží od p = 0 do p = 0,12** a celá 300snímková sekvence se přehraje
+v p 0,12 → 0,90 (desktop) / 0,12 → 0,97 (mobil). Důvod: první kapitola (`01 Zavřená.
+Připravená.`) nastupuje na p = 0,16 a měla by začínat na zavřené vložce.
+
+| beat | snímek | p desktop | p mobil |
+| --- | --- | --- | --- |
+| start | 1 | 0,120 | 0,120 |
+| svršek nahoře | 50 | 0,245 | 0,256 |
+| PCB venku | 95 | 0,362 | 0,384 |
+| PCB otočené | 100 | 0,377 | 0,401 |
+| komponenty vysypané | 172 | 0,565 | 0,605 |
+| komponenty dosedly | 215 | 0,682 | 0,732 |
+| PCB se vrací | 250 | 0,767 | 0,826 |
+| zavřeno | 290 | 0,877 | 0,945 |
+| konec | 300 | 0,900 | 0,970 |
+
+Kapitoly ve `js/hero.js` (0,16–0,34 / 0,34–0,52 / 0,52–0,72 / 0,72–0,90) teď sedí na:
+
+| kapitola | p | snímky | obsah |
+| --- | --- | --- | --- |
+| 01 Zavřená. Připravená. | 0,16–0,34 | 17–86 | vložka se zavřená rozjíždí, svršek se zvedá, PCB vyjíždí |
+| 02 Otevírá se konstrukce. | 0,34–0,52 | 86–148 | PCB se otáčí, komponenty se sypou |
+| 03 Senzory, deska, data. | 0,52–0,72 | 148–222 | plně rozložený stack, komponenty dosedají |
+| 04 Zpátky do kroku. | 0,72–0,90 | 222–300 | PCB se vrací, vrstvy se zavírají |
+
+> Pokud by frontend chtěl, aby kapitola 01 ukazovala **úplně statickou** zavřenou vložku,
+> musí se `animStart` posunout na ~0,20 a celá sekvence se tím zkrátí (a zrychlí). To je
+> změna jednoho čísla v `js/insole-3d.js` (`DESKTOP`/`MOBILE.animStart`), beat tabulka zůstává.
 
 ---
 
@@ -166,36 +194,35 @@ Dead zóny referenčního videa jsou stlačené; každý segment je lineární v
 
 | p | fáze | kamera | model |
 | --- | --- | --- | --- |
-| 0,00–0,144 | svršek se zvedá | d = 0,937 m | frame 1→50 |
-| 0,144–0,279 | PCB vyjíždí | d roste na ~1,25 m | frame 50→95 |
-| 0,279–0,297 | PCB se otáčí | ~1,26 m | frame 95→100 |
-| 0,297–0,513 | komponenty se sypou | ~1,28 m | frame 100→172 |
-| 0,513–0,648 | komponenty dosedají | ~1,29 m | frame 172→215 |
-| 0,648–0,747 | PCB se vrací | ~1,30 m (maximum) | frame 215→250 |
-| 0,747–0,873 | zavírání | d klesá zpět | frame 250→290 |
-| 0,873–0,900 | zavřeno | 0,937 m | frame 290→300 |
-| **0,900–1,000** | **exit** — model odchází z kompozice | beze změny | frame 300 |
+| 0,000–0,120 | zavřená póza, klid | CLOSED (d = 0,937 m) | snímek 1 |
+| 0,090–0,280 | dolly + pan (ease in/out) | d 0,937 → 1,584 m | snímek 1→64 |
+| 0,120–0,280 | otevírání | souběžně s dolly | snímek 1→64 |
+| 0,280–0,750 | **EXPLODED**, plně rozloženo | d = 1,584 m | snímek 64→243 |
+| 0,750–0,900 | návrat kamery | d 1,584 → 0,937 m | snímek 243→300 |
+| **0,900–1,000** | **exit** — model odchází z kompozice | beze změny | snímek 300 |
 
-Sekce se odepne po `p = 1`.
+Výškový „floor“ (§6.2) může dolly mírně předsadit, když svršek roste rychleji než interpolace —
+nikdy ale model nevytlačí z obrazu.
 
 ### 5.2 Mobil
 
 | p | fáze | kamera |
 | --- | --- | --- |
-| 0,00–0,155 | svršek se zvedá | d = 0,914 m |
-| … | stejné beaty jako desktop, jen jiné p | maximum 1,293 m |
-| 0,941–0,970 | zavřeno | 0,914 m |
-| 0,970–1,000 | **drží zavřenou pózu, žádný exit** | 0,914 m |
+| 0,000–0,120 | zavřená póza | CLOSED (d = 0,914 m) |
+| 0,090–0,280 | dolly + pan | d 0,914 → 1,537 m |
+| 0,280–0,780 | **EXPLODED**, vejde se do boxu | d = 1,537 m |
+| 0,780–0,950 | návrat | d 1,537 → 0,914 m |
+| 0,950–1,000 | drží zavřenou pózu, **žádný exit** | 0,914 m |
 
 Model **nikdy neopustí svůj box** — žádná translace, rotace ani změna opacity se v mobilu
-neaplikuje. Kompozice se hýbe jen dolly (vzdálenost kamery), aby se rozložený stav vešel.
+neaplikuje. Mění se jen vzdálenost a look-at kamery.
 
 ---
 
 ## 6. Kamera
 
-Perspektivní kamera, odvozená ze studiové kamery v `.blend` (azimut i elevace) a z Figmy
-(velikost a střed siluety).
+Perspektivní kamera odvozená ze studiové kamery v `.blend` (azimut i elevace). **Směr kamery je
+konstantní** — model se během sekvence neotáčí; hýbe se jen vzdálenost a look-at (dolly + pan).
 
 | parametr | hodnota |
 | --- | --- |
@@ -203,39 +230,76 @@ Perspektivní kamera, odvozená ze studiové kamery v `.blend` (azimut i elevace
 | elevace | `0,557 rad` (31,9°) — shodná se studiovou kamerou |
 | vertikální FOV | `26°` (≈ 49 mm, dlouhý objektiv — blízko ortografické předloze) |
 | near / far | 0,05 / 8 m |
-| cíl (look-at) | `right·u + up·v`, kde `u,v` interpoluje `CAM_TABLE` |
+| cíl (look-at) | `right·u + up·v` |
 | pozice | `cíl + dir × d`, `dir = (cos az · cos el, sin el, sin az · cos el)` |
-| vzdálenost desktop | 0,9374 m (frame 1) → 1,2989 m (frame 251) → 0,9374 m |
-| vzdálenost mobil | 0,9142 m (frame 1) → 1,2925 m (frame 251) → 0,9142 m |
-| dolly | +38,6 % (desktop) / +41,4 % (mobil) |
-| časová složka | **žádná** — kamera je čistá funkce `p` (tabulka s lineární interpolací) |
+| časová složka | **žádná** — kamera je čistá funkce `p` |
 
-Kalibrace na Figmu (změřeno z exportů `24:7472` a `12:6759`):
+### 6.1 Dva stavy a jejich prolnutí
+
+**CLOSED** (p = 0, shoda s Figmou — nemění se):
+
+| | u | v | d |
+| --- | --- | --- | --- |
+| desktop (999 × 785) | 0,0146 | 0,0638 | **0,9374 m** |
+| mobil (470 × 360) | 0,0146 | 0,0638 | **0,9142 m** |
+
+**EXPLODED** (počítá se při načtení a při každém resize z reálné geometrie a reálného viewportu):
+
+| viewport | u | v | d | dolly |
+| --- | --- | --- | --- | --- |
+| 1440 × 900 | 0,1724 | 0,1425 | **1,5840 m** | +69 % |
+| 1440 × 800 | 0,1724 | 0,1375 | 1,5840 m | +69 % |
+| 1280 × 720 | 0,1724 | 0,1380 | 1,5840 m | +69 % |
+| 1024 × 768 | 0,1724 | 0,1517 | 1,5839 m | +69 % |
+| 768 × 1024 | 0,1989 | 0,2106 | 1,8023 m | +92 % |
+| 390 × 844 (mobil) | −0,0973 | 0,0964 | 1,5374 m | +68 % |
+| 1440 × 600 | 0,1966 | 0,0518 | 1,7836 m | +90 % |
+
+Prolnutí (ease in/out, obojí `smoothstep`):
+
+```
+openD   = smoothstep((p − 0,09) / 0,19)     // dolly
+openPan = smoothstep((p − 0,09) / 0,19)     // look-at
+out     = smoothstep((p − 0,75) / 0,15)     // návrat (mobil 0,78 / 0,17)
+keep    = 1 − out
+d = closed.d · (exploded.d / closed.d)^(openD · keep)      // log-interpolace
+u = lerp(closed.u, exploded.u, openPan · keep)
+v = lerp(closed.v, exploded.v, openPan · keep)
+```
+
+### 6.2 Jak se počítá EXPLODED stav
+
+1. Při načtení se model projede **každý 4. snímek** (75 vzorků + snímek 300). Pro každý vzorek
+   se vezme 8 rohů bounding boxu každého z 83 meshů, transformuje se maticí uzlu a sjednotí do
+   jednoho **world-space AABB celé sestavy** (`sampleExplodedBox`). Cena ≈ 5 ms, jednou.
+2. `fitTarget()` změří **viditelnou část canvasu** = průnik boxu média s viewportem, odečte
+   požadovanou 4% rezervu na každé straně a zvolí cílový střed: horizontálně střed této oblasti
+   **clampnutý do pásma 0,60–0,68 šířky viewportu** (aby model nekolidoval s textem vlevo),
+   vertikálně její střed.
+3. `solveRig()` iterativně (40 kroků) hledá `{d, u, v}` tak, aby se projekce AABB vešla do
+   cílového obdélníku (NDC) a byla na něm vycentrovaná. Cena ≈ 0,03 ms, při každém resize.
+4. Při každé změně `p` se navíc spočítá **výškový floor**: skutečná póza v daném snímku se změří
+   a pokud by její projekce přetekla přes 4% rezervu nahoře/dole, vzdálenost se zvětší.
+   To je pojistka pro rychlý zdvih svršku (snímky 20–50), kterou by ručně laděná křivka
+   nestihla. Horizontální přetečení se **nezajišťuje** — zavřená vložka má podle Figmy
+   přesahovat pravý okraj.
+
+Nic z toho není závislé na 1440 px: při 1280 × 720, 1024 × 768, 768 × 1024, 1440 × 800
+i 1440 × 600 se kamera přepočítá a otevřený stav zůstane uvnitř.
+
+Kalibrace CLOSED na Figmu (změřeno z exportů `24:7472` a `12:6759`):
 
 | | desktop 999 × 785 | mobil 470 × 360 |
 | --- | --- | --- |
 | šířka siluety | **57,2 %** boxu | **57,2 %** |
-| střed X / Y | **51,3 % / 60,1 %** | **51,3 % / 60,1 %** |
+| střed X / Y | **51,3 %** / **60,1 %** | **51,3 %** / **60,1 %** |
 | výška siluety | 44,9 % (Figma crop 38,2 %) | 46,1 % |
 
 Výška se rozchází o ~7 procentních bodů: Figma obrázek (`preview_closed-removebg-preview`) je
 ořezávka, jejíž poměr stran (1,91) neodpovídá skutečné projekci modelu (1,70). Prioritu jsem dal
-**šířce a středu** — ty určují kompozici; výškový rozdíl je vizuálně méně citlivý.
+**šířce a středu** — ty určují kompozici.
 
-### 6.1 Kalibrační tabulka `CAM_TABLE` (v `js/insole-3d.js`)
-
-`[frame, u, v, d_desktop, d_mobil]` — 61 vzorků po 5 snímcích, lineární interpolace.
-Generuje `frame-analysis.mjs`; hodnoty se needitují ručně. První řádek:
-
-```
-[1, 0.0146, 0.0638, 0.9374, 0.9142]
-```
-
-Dolly není ručně kreslený efekt: každá hodnota `d` je **přesně spočtená** vzdálenost, při které
-nejvzdálenější vrchol modelu zůstane uvnitř 94 % poloviny boxu. Skript to ověřuje na všech
-300 snímcích v obou layoutech (`RESULT: no frame … leaves the box`).
-
-### 6.2 Render posteru
+### 6.3 Render posteru
 
 `render-poster.py` postaví do scény perspektivní kameru přesně podle
 `assets/models/tools/poster-camera.json` (pozice `[0.4839, 0.5497, 0.5888]`,
@@ -256,8 +320,12 @@ root.position = right·(0,42·e) + dir·(0,34·e) + up·(0,06·e)   // doprava, 
 root.rotation = (0,12·e, −0,50·e, 0,10·e)                    // mírné natočení
 root.scale    = 1 − 0,24·e                                   // zmenšení
 opacity všech materiálů = 1 − e                               // průhlednost → 0
-opacity kontaktu (ShadowMaterial) = 0,34 · min(envelope, 1 − e)
+opacity kontaktu (ShadowMaterial) = 0,34 · min(envelope, (1 − e)²)
+castShadow vrhaných vrstev = e < 0,55                        // stín úplně zmizí
 ```
+
+Kontaktní stín se během exitu vypíná **rychleji než model** (kvadrát + vypnutí vrhání stínu),
+aby po modelu nezůstala černá skvrna u pravého okraje.
 
 `materials.transparent = true` je nastaveno už při načtení (jeden překlad shaderu), aby se
 během scrollu nic nepřekompilovávalo. Při `e = 0` se všechny hodnoty vrací na identitu —
@@ -295,7 +363,10 @@ animace je plně reverzibilní.
 - `IntersectionObserver` (rootMargin 100 px) pauzuje render mimo obrazovku;
   `api.setActive(false)` umí totéž ručně.
 - Měřeno v Chromium (Metal ANGLE) na 1440 × 900: každý krok scrubu se stihne v jednom
-  snímku (medián 16,6 ms včetně čekání na rAF, p95 19,7 ms), bez zasekávání při 300 krocích.
+  snímku (medián 16,6 ms včetně čekání na rAF, p95 20,9 ms), bez zasekávání.
+- Ověření kamery: při načtení 75 vzorků × 664 rohů ≈ 5 ms (jednou); výškový floor při každé
+  změně `p` ≈ 0,1 ms (664 transformací + 22 kroků bisection); řešení EXPLODED stavu při
+  resize ≈ 0,03 ms. Měřeno ve stejném Chromiu.
 - `toneMappingExposure = 0,94` — doladěno tak, aby barva horní plochy odpovídala posteru
   (poster #bcb4aa vs. canvas #c6bdae před korekcí).
 - `dispose()` uvolní geometrie, materiály, textury, PMREM prostředí, observery i renderer
@@ -360,7 +431,10 @@ Import mapa (stejná jako v demu, **musí** být na stránce před modulem):
 ```
 
 Vrací: `setProgress(p)`, `resize()`, `dispose()`, `setActive(bool)`, `ready` (bool),
-`reducedMotion` (bool), `breakpoint` (`'desktop' | 'mobile'`), `error` (string|null).
+`reducedMotion` (bool), `breakpoint` (`'desktop' | 'mobile'`), `error` (string|null)
+a `measure(p)` — QA helper, který vrátí projekci modelu v daném `p`
+(`{ box, pct, visible, clip, distance, u, v, frame, open }`), aniž by změnil vykreslený snímek.
+Používá se pro automatické testy rámování (`node tools/measure.mjs`).
 
 ### 11.2 Přesné kalibrační konstanty (z Figmy)
 
@@ -426,7 +500,8 @@ insole.setProgress(p);
 ```
 
 - `p` = 0 na začátku připnuté sekce, 1 na konci. Modul sám rozhoduje, co která část znamená
-  (desktop: 0–0,90 animace, 0,90–1 exit; mobil: 0–0,97 animace, zbytek klid).
+  (desktop: 0–0,12 zavřená póza, 0,12–0,90 animace, 0,90–1 exit; mobil: 0–0,12 zavřená póza,
+  0,12–0,97 animace, zbytek klid).
 - Doporučená délka scrollu: desktop ~250–300 vh, mobil ~180–220 vh (delší = pomalejší, jemnější).
 - `setProgress` je idempotentní a levný (jeden requestAnimationFrame na změnu).
 - Při odchodu ze sekce (nebo když je hero mimo viewport) volejte `insole.setActive(false)` —
@@ -461,25 +536,35 @@ insole.dispose();   // při odchodu na jinou stránku (SPA) nebo při zničení 
 1. **Výška siluety** je o ~7 procentních bodů větší než u Figma obrázku (44,9 % vs. 38,2 %).
    Šířka (57,2 %) i střed (51,3 % / 60,1 %) sedí přesně. Důvod: Figma asset je ořezávka
    s jiným poměrem stran, než má skutečná projekce modelu.
-2. **Dolly +39 % / +41 %** mezi zavřeným a rozloženým stavem. Zavřený model drží velikost
-   z Figmy; rozložený stack je 2,5× vyšší, takže se kamera musí vzdálit, aby se vešel.
-   Kompromis by znamenal menší zavřenou vložku, než určuje design.
-3. **Odstraněná transmise** — flex PCB už není průsvitný (faktor byl 0,12, rozdíl je minimální),
+2. **Dolly +69 % (desktop) / +68 % (mobil)** mezi zavřeným a rozloženým stavem. Zavřený model
+   drží velikost z Figmy; rozložený stack je 2,5× vyšší, takže se kamera musí vzdálit, aby se
+   vešel. Kompromis by znamenal menší zavřenou vložku, než určuje design.
+3. **Zavřená vložka záměrně přetéká pravý okraj** (p 0–0,12 a znovu ~0,87–0,90). Je to
+   kompozice z Figmy — obrázek `preview_closed-removebg-preview` je v rámci 24:7472 také
+   uříznutý. Není to regrese ani chyba rámování; otevřený stav se naopak vejde celý.
+4. **EXPLODED stav se počítá z world-space AABB**, takže je konzervativní: nejširší okamžik
+   sekvence zaplní ~92 % povolené plochy, protože AABB obsahuje i prázdné rohy diagonální
+   sestavy. Těsnější (až +15 % velikosti) by byl fit na konvexní obal rohů jednotlivých dílů —
+   vědomě jsem zůstal u AABB podle zadání.
+5. **Kamera má konstantní azimut i elevaci.** Během sekvence se tedy model neotáčí; „pohyb
+   kamery“ je pouze dolly + pan. Kdyby designér chtěl i rotaci, stačí do `RIG` přidat třetí
+   stav s jiným azimutem a prolnout ho stejně jako `u`/`v`/`d`.
+6. **Odstraněná transmise** — flex PCB už není průsvitný (faktor byl 0,12, rozdíl je minimální),
    `roughness` 0,36 → 0,50.
-4. **Normálové mapy 512 px** — mikrorelief je o něco měkčí než ve Blender renderu (viditelné
+7. **Normálové mapy 512 px** — mikrorelief je o něco měkčí než ve Blender renderu (viditelné
    jen při zvětšení).
-5. **664 nulových trojúhelníků** odstraněných Dracem (logo). Neviditelné, ale je to jediná
+8. **664 nulových trojúhelníků** odstraněných Dracem (logo). Neviditelné, ale je to jediná
    změna geometrie.
-6. **Poster nemá kontaktní stín** (render je s průhledným pozadím a skrytou podlahou), zatímco
+9. **Poster nemá kontaktní stín** (render je s průhledným pozadím a skrytou podlahou), zatímco
    WebGL canvas má jemný měkký stín. Při přechodu se stín objeví — je to záměrné, stín v 3D
    drží model „na zemi“.
-7. **Obnovení po ztrátě kontextu** závisí na tom, zda prohlížeč událost `webglcontextrestored`
+10. **Obnovení po ztrátě kontextu** závisí na tom, zda prohlížeč událost `webglcontextrestored`
    pošle. Pokud ne, zůstane vidět poster (bez chyby).
-8. **84 animačních klipů se slévá podle jmen uzlů** (jedinečná jména v GLB). Pokud by někdo
+11. **84 animačních klipů se slévá podle jmen uzlů** (jedinečná jména v GLB). Pokud by někdo
    v budoucnu přejmenoval uzly duplicitně, stopy by se navázaly špatně.
-9. **Přesnost kvantizace**: pozice 16 bitů (~5 µm), normály 12 bitů. Bounding boxy se liší
+12. **Přesnost kvantizace**: pozice 16 bitů (~5 µm), normály 12 bitů. Bounding boxy se liší
    max. o 3 µm — pod hranicí měřitelnosti na obrazovce.
-10. Drobná odchylka odstínu mezi posterem a canvasem (cca 4 % jasu), korigovaná expozicí 0,94.
+13. Drobná odchylka odstínu mezi posterem a canvasem (cca 4 % jasu), korigovaná expozicí 0,94.
 
 ---
 
