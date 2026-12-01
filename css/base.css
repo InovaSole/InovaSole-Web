@@ -232,7 +232,7 @@ ol {
   padding: 12px 20px;
   border-radius: var(--r-pill);
   background: var(--accent);
-  color: var(--white);
+  color: var(--ink);
   font-size: 13px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -359,7 +359,10 @@ ol {
   padding: 0.02em 0.06em 0.1em;
   margin: 0 -0.02em;
   background: var(--accent);
-  color: inherit;
+  /* Brand lockup: white on the brand orange, as in Figma. The wordmark is a
+     logotype, which WCAG 1.4.3 exempts from the contrast minimum. UI labels
+     that sit on orange (buttons, skip link) use dark ink instead. */
+  color: #f4f5f7;
   line-height: 0.9;
 }
 

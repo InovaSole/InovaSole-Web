@@ -65,8 +65,8 @@
     <script type="importmap">
       {
         "imports": {
-          "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
-          "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+          "three": "./js/vendor/three/build/three.module.min.js",
+          "three/addons/": "./js/vendor/three/examples/jsm/"
         }
       }
     </script>
@@ -172,22 +172,22 @@
           </div>
 
           <div class="hero__stages">
-            <article class="stage">
+            <article class="stage" aria-hidden="true">
               <p class="stage__index">01</p>
               <h2 class="stage__title" data-i18n="home.stage1.title">Zavřená. Připravená.</h2>
               <p class="stage__body" data-i18n="home.stage1.body">Než uděláte krok.</p>
             </article>
-            <article class="stage">
+            <article class="stage" aria-hidden="true">
               <p class="stage__index">02</p>
               <h2 class="stage__title" data-i18n="home.stage2.title">Otevírá se konstrukce.</h2>
               <p class="stage__body" data-i18n="home.stage2.body">Uvnitř vložky.</p>
             </article>
-            <article class="stage">
+            <article class="stage" aria-hidden="true">
               <p class="stage__index">03</p>
               <h2 class="stage__title" data-i18n="home.stage3.title">Senzory, deska, data.</h2>
               <p class="stage__body" data-i18n="home.stage3.body">Takhle to funguje.</p>
             </article>
-            <article class="stage">
+            <article class="stage" aria-hidden="true">
               <p class="stage__index">04</p>
               <h2 class="stage__title" data-i18n="home.stage4.title">Zpátky do kroku.</h2>
               <p class="stage__body" data-i18n="home.stage4.body">A jde se běžet.</p>
@@ -235,7 +235,7 @@
           <div class="who__layout">
             <div class="who__text">
               <div class="section-head">
-                <p class="eyebrow" data-i18n="home.who.eyebrow">01 — KDO JSME</p>
+                <p class="eyebrow" data-i18n="home.who.eyebrow">KDO JSME</p>
                 <h2 class="t-h2" id="who-title">
                   <span class="t-line" data-i18n="home.who.title1">Nápady se nepostaví samy.</span>
                   <span class="t-line"
@@ -288,7 +288,7 @@
           <div class="vision__layout">
             <div class="vision__text">
               <div class="section-head">
-                <p class="eyebrow" data-i18n="home.vision.eyebrow">02 — NAŠE VIZE</p>
+                <p class="eyebrow" data-i18n="home.vision.eyebrow">NAŠE VIZE</p>
                 <h2 class="t-h2" id="vision-title">
                   <span class="t-line" data-i18n="home.vision.title1">Myslet dál,</span>
                   <span class="t-line" data-i18n="home.vision.title2">než co existuje.</span>
@@ -343,7 +343,7 @@
       <section class="section proto" id="prototyp" aria-labelledby="proto-title">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow" data-i18n="home.proto.eyebrow">03 — PROTOTYP</p>
+            <p class="eyebrow" data-i18n="home.proto.eyebrow">PROTOTYP</p>
             <h2 class="t-h2" id="proto-title">
               <span class="t-line" data-i18n="home.proto.title1">Technologie,</span>
               <span class="t-line" data-i18n="home.proto.title2">která jde s vámi.</span>
@@ -437,7 +437,7 @@
       <section class="section press-section" id="media" aria-labelledby="press-title">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow" data-i18n="home.press.eyebrow">04 — MÉDIA A OCENĚNÍ</p>
+            <p class="eyebrow" data-i18n="home.press.eyebrow">MÉDIA A OCENĚNÍ</p>
             <h2 class="t-h2" id="press-title" data-i18n="home.press.title">Napsali o nás.</h2>
           </div>
 
@@ -448,7 +448,7 @@
                 „Zachráníme kolena! Studenti z Ostravy vymysleli ‚mluvící‘ boty na běh“
               </blockquote>
               <p class="press__quote" data-i18n="home.press.quote">
-                „Díky tomu budou moci za běhu upravovat techniku běhu i došlapu.“
+                „Díky tomu budou moci za běhu upravovat techniku běhu i došlapu…“
               </p>
               <p class="press__byline" data-i18n="home.press.byline">
                 — VIKTOR GAJDA PRO BLESK, 13. 6. 2026

@@ -175,7 +175,7 @@
   padding: 8px 20px;
   border-radius: var(--r-pill);
   background: var(--accent);
-  color: var(--white);
+  color: var(--ink);
   font-size: 13px;
   line-height: 1.2;
   letter-spacing: 0.4px;
@@ -279,6 +279,20 @@
     opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0s 0.18s;
 }
 
+/* The pinned sequence ends on the complete opening frame: stage 04 and the
+   model leave, then the intro returns as one block. --intro-return is set by
+   js/hero.js; the four blocks share it so they fade in together. */
+.hero.is-returning .hero__content,
+.hero.is-returning .hero__bottom,
+.hero.is-returning .hero__bubble,
+.hero.is-returning .hero__scroll {
+  opacity: var(--intro-return, 1);
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+
 .hero__stages {
   position: absolute;
   z-index: 3;
@@ -352,6 +366,10 @@
   margin-bottom: clamp(28px, 3.1vw, 46px);
 }
 
+.notfound__actions {
+  margin-top: clamp(24px, 3vw, 40px);
+}
+
 .page-hero__grid {
   display: grid;
   gap: 32px;
@@ -377,6 +395,10 @@
   font-size: 13px;
   line-height: 21px;
   color: var(--text-2);
+}
+
+.surface-light .page-hero__sub {
+  color: var(--ink-muted-strong);
 }
 
 /* --------------------------------------------------------------------------
@@ -461,7 +483,7 @@
   bottom: 0;
   padding: 7px 12px;
   background: var(--accent);
-  color: var(--white);
+  color: var(--ink);
   font-size: 9px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -533,7 +555,11 @@
 }
 
 .surface-light .proto-captions p {
-  color: var(--ink-muted);
+  color: var(--ink-muted-strong);
+}
+
+.surface-light .proto-captions .is-current {
+  color: var(--accent-ink);
 }
 
 .proto-captions .is-current {
@@ -664,7 +690,7 @@
   font-size: 8.5px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: rgb(22 24 29 / 0.55);
+  color: rgb(22 24 29 / 0.75);
 }
 
 .mission {
@@ -1221,6 +1247,14 @@
   }
 }
 
+/* Above 1440 the page content is centred; the hero keeps its 33px inset inside
+   the same 1296px container instead of staying pinned to x=105. */
+@media (min-width: 1441px) {
+  .hero {
+    --hero-inset: calc((100vw - var(--content-max)) / 2 + 33px);
+  }
+}
+
 /* --------------------------------------------------------------------------
    Mobile-specific composition (<768)
    -------------------------------------------------------------------------- */
@@ -1301,7 +1335,8 @@
     color: var(--ink);
   }
 
-  .who.section .section-head__body {
+  .who.section .section-head__body,
+  .proto.section .section-head__body {
     color: rgb(22 24 29 / 0.72);
   }
 
@@ -1345,7 +1380,8 @@
 
   .who.section .eyebrow,
   .proto.section .eyebrow,
-  .who.section .works__label,
+  .proto.section .works__label,
+  .proto.section .works__index,
   .proto.section .proto-captions .is-current {
     color: var(--accent-ink);
   }

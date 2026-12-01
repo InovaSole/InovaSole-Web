@@ -131,6 +131,16 @@
   min-height: 56px;
   font-size: 12px;
   letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+.btn--submit:hover {
+  background: var(--accent);
+}
+
+.btn--submit .btn__spinner {
+  border-color: rgb(22 24 29 / 0.3);
+  border-top-color: var(--ink);
 }
 
 .btn[disabled] {
@@ -460,10 +470,12 @@
   top: 8px;
   right: 8px;
   z-index: 2;
+  padding: 3px 4px;
+  background: var(--bg-light);
   font-size: 7px;
   line-height: 1;
   letter-spacing: 0.1em;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .team-card__body {
@@ -523,7 +535,7 @@
 }
 
 .quote-band__aside .deco__coords {
-  color: var(--ink-muted);
+  color: var(--ink-muted-strong);
 }
 
 .quote-band__grid {
@@ -544,7 +556,7 @@
   line-height: 1.4;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgb(22 24 29 / 0.55);
+  color: rgb(22 24 29 / 0.75);
 }
 
 /* --------------------------------------------------------------------------
@@ -699,7 +711,7 @@
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: rgb(22 24 29 / 0.4);
+  color: rgb(22 24 29 / 0.65);
   font-size: 11.5px;
 }
 
@@ -761,7 +773,7 @@
 }
 
 .field__msg--hint {
-  color: rgb(22 24 29 / 0.5);
+  color: rgb(22 24 29 / 0.65);
 }
 
 .form__submit {
@@ -887,7 +899,7 @@
   font-weight: 300;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .step__title {
@@ -914,7 +926,7 @@
 }
 
 .footnote--ink {
-  color: rgb(22 24 29 / 0.55);
+  color: rgb(22 24 29 / 0.75);
 }
 
 /* --------------------------------------------------------------------------

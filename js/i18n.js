@@ -18,6 +18,12 @@ const EN_TEXT = {
   "ui.menu.open": "Open navigation",
   "ui.menu.close": "Close navigation",
 
+  "notfound.eyebrow": "ERROR 404",
+  "notfound.lead": "Nothing here.",
+  "notfound.body":
+    "The page you are looking for does not exist or has moved. Please start from the home page.",
+  "notfound.cta": "Back home",
+
   "nav.home": "Home",
   "nav.about": "About",
   "nav.prototype": "Prototype",
@@ -53,7 +59,7 @@ const EN_TEXT = {
   "hero.insole.alt":
     "The SoleSens smart running insole — a prototype with a flexible board and a matrix of pressure sensors.",
 
-  "home.who.eyebrow": "01 — WHO WE ARE",
+  "home.who.eyebrow": "WHO WE ARE",
   "home.who.title1": "Ideas don’t build themselves.",
   "home.who.title2a": "We make them",
   "home.who.title2b": "happen.",
@@ -63,7 +69,7 @@ const EN_TEXT = {
   "home.who.stat2": "awards won",
   "home.who.stat3": "national final",
 
-  "home.vision.eyebrow": "02 — ABOUT OUR VISION",
+  "home.vision.eyebrow": "ABOUT OUR VISION",
   "home.vision.title1": "Think beyond",
   "home.vision.title2": "what exists.",
   "home.vision.body":
@@ -75,7 +81,7 @@ const EN_TEXT = {
   "home.vision.proof3": "Public Award and Sport & Tech",
   "home.vision.proof4": "national press",
 
-  "home.proto.eyebrow": "03 — PROTOTYPE",
+  "home.proto.eyebrow": "PROTOTYPE",
   "home.proto.title1": "Technology that",
   "home.proto.title2": "moves with you.",
   "home.proto.body":
@@ -90,12 +96,12 @@ const EN_TEXT = {
   "home.proto.caption1": "The start of InovaSole",
   "home.proto.caption2": "Current state",
 
-  "home.press.eyebrow": "04 — PRESS & AWARDS",
+  "home.press.eyebrow": "PRESS & AWARDS",
   "home.press.title": "They wrote about us.",
   "home.press.source": "BLESK.CZ — 13 JUNE 2026",
   "home.press.headline":
     "„Zachráníme kolena! Studenti z Ostravy vymysleli ‚mluvící‘ boty na běh“",
-  "home.press.quote": "„Díky tomu budou moci za běhu upravovat techniku běhu i došlapu.“",
+  "home.press.quote": "„Díky tomu budou moci za běhu upravovat techniku běhu i došlapu…“",
   "home.press.byline": "— VIKTOR GAJDA FOR BLESK, 13 JUNE 2026",
   "home.press.credit":
     "Blesk.cz, 13 June 2026 — a feature on the student team and their sensor-equipped running shoes.",
@@ -182,6 +188,8 @@ const EN_TEXT = {
   "proto.fsr.legend3.term": "PRESSURE ZONES TODAY",
   "proto.fsr.legend3.desc":
     "That many values travel through the data path to the app today. Not 128.",
+  "proto.fsr.svg.title": "Diagram of the five pressure zones in the insole",
+  "proto.fsr.svg.desc": "Outline of an insole with five marked points: big toe, two forefoot spots, outer edge and heel.",
   "proto.fsr.zones.title": "FIVE ZONES IN THE DATA",
   "proto.fsr.zones.caption": "Big toe, two forefoot spots, outer edge, heel",
   "proto.fsr.zones.note":
@@ -491,6 +499,18 @@ const META = {
         "Viktor Gajda, Matouš Byrtus, Tobiáš Firla and Vojtěch Kalabza. Hardware, software, biomechanics and brand — the InovaSole team.",
     },
   },
+  notfound: {
+    cs: {
+      title: "Stránka nenalezena | InovaSole",
+      description:
+        "Tato stránka neexistuje nebo se přesunula. Vraťte se na úvod webu InovaSole.",
+    },
+    en: {
+      title: "Page not found | InovaSole",
+      description:
+        "This page does not exist or has moved. Return to the InovaSole home page.",
+    },
+  },
   contact: {
     cs: {
       title: "Kontakt – napište nám | InovaSole",
@@ -530,9 +550,21 @@ function store(lang) {
   }
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+const isSvg = (el) => el.namespaceURI === SVG_NS;
+
+function readText(el) {
+  return isSvg(el) ? el.textContent : el.innerHTML;
+}
+
+function writeText(el, value) {
+  if (isSvg(el)) el.textContent = value;
+  else el.innerHTML = value;
+}
+
 function capture() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    if (!csText.has(el)) csText.set(el, el.innerHTML);
+    if (!csText.has(el)) csText.set(el, readText(el));
   });
 
   document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
@@ -554,9 +586,9 @@ function apply(lang) {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     if (lang === CS) {
-      if (csText.has(el)) el.innerHTML = csText.get(el);
+      if (csText.has(el)) writeText(el, csText.get(el));
     } else if (Object.prototype.hasOwnProperty.call(EN_TEXT, key)) {
-      el.innerHTML = EN_TEXT[key];
+      writeText(el, EN_TEXT[key]);
     }
   });
 
