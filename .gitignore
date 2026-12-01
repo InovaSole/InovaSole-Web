@@ -14,3 +14,6 @@ hardware/
 
 # Exact duplicate of the Blender export (original lives in SoleSens-FSR).
 assets/models/source/
+
+# Large source photography kept out of git and out of the published site.
+_archive/source/

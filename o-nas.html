@@ -110,37 +110,53 @@
 
             <div class="about-hero__aside">
               <p class="page-hero__lead t-lead" data-i18n="about.lead">
-                Čtyři studenti z Ostravy. Jedna zarputilá myšlenka: dostat skutečné snímání do běžecké
-                boty – tak, aby v ní hardware nebylo cítit.
+                Čtyři studenti z Ostravy. Jeden zarputilý nápad: dostat skutečné snímání do běžecké
+                boty — aniž by to člověk poznal.
               </p>
               <p class="page-hero__sub" data-i18n="about.sub">
-                Začínali jsme na studentském workshopu Samsungu. Dnes navrhujeme ohebné desky, píšeme
-                firmware a stavíme aplikaci.
+                Začínali jsme o víkendu. Dnes stavíme ohebné elektroniky, firmware a aplikaci kolem
+                nich.
               </p>
 
               <figure class="about-hero__media">
-                <img
-                  src="assets/models/insole-poster-1800.webp"
-                  srcset="assets/models/insole-poster-450.webp 450w, assets/models/insole-poster.webp 900w, assets/models/insole-poster-1800.webp 1800w"
-                  sizes="(max-width: 767px) calc(100vw - 48px), 40vw"
-                  width="900"
-                  height="707"
-                  loading="eager"
-                  decoding="async"
-                  alt="Chytrá běžecká vložka SoleSens – prototyp s ohebnou deskou a maticí tlakových senzorů."
-                  data-i18n-alt="hero.insole.alt"
-                />
+                <picture>
+                  <source
+                    media="(max-width: 767px)"
+                    srcset="
+                      assets/images/figma/photo-team-sprint-about-mobile.webp    1x,
+                      assets/images/figma/photo-team-sprint-about-mobile@2x.webp 2x
+                    "
+                  />
+                  <img
+                    src="assets/images/figma/photo-team-sprint-about.webp"
+                    srcset="
+                      assets/images/figma/photo-team-sprint-about.webp    1x,
+                      assets/images/figma/photo-team-sprint-about@2x.webp 2x
+                    "
+                    width="500"
+                    height="356"
+                    loading="eager"
+                    decoding="async"
+                    alt="Tým InovaSole na Samsung Innovation Sprint"
+                    data-i18n-alt="img.team.sprint.alt"
+                  />
+                </picture>
               </figure>
 
               <div class="about-hero__cards">
                 <div class="result-card">
                   <span class="result-card__value">4.</span>
                   <span class="result-card__label" data-i18n="about.result.label">
-                    CELKOVĚ — SOLVE FOR TOMORROW 2026
+                    CELKOVĚ — SFT 2026
                   </span>
                   <span class="result-card__detail" data-i18n="about.result.detail">
-                    Cena publika / Cena Sport &amp; Tech / Praha, duben 2026
+                    Cena Sport &amp; Technology · Cena publika · Praha, duben 2026
                   </span>
+                </div>
+                <div class="result-card result-card--accent">
+                  <span class="result-card__value">2×</span>
+                  <span class="result-card__label" data-i18n="about.result2.label">OCENĚNÍ</span>
+                  <span class="result-card__detail" data-i18n="about.result2.detail">PRAHA 2026</span>
                 </div>
               </div>
             </div>
@@ -210,11 +226,10 @@
             <div class="story__aside">
               <figure class="story__sketch">
                 <img
-                  src="assets/images/sketch-1600.webp"
-                  srcset="assets/images/sketch-800.webp 800w, assets/images/sketch-1600.webp 1600w"
-                  sizes="(max-width: 767px) 100vw, 34vw"
-                  width="1600"
-                  height="668"
+                  src="assets/images/figma/sketch-first.webp"
+                  srcset="assets/images/figma/sketch-first.webp 1x, assets/images/figma/sketch-first@2x.webp 2x"
+                  width="480"
+                  height="340"
                   loading="lazy"
                   decoding="async"
                   alt="První ručně kreslené náčrty vložky SoleSens."
@@ -260,24 +275,6 @@
         </div>
       </section>
 
-      <!-- Quote band -->
-      <section class="quote-band surface-light" aria-label="Citát týmu">
-        <div class="container">
-          <div class="quote-band__grid">
-            <blockquote class="quote-band__quote" data-i18n="about.quote.band">
-              „Nápady se nepostaví samy. My je stavíme.“
-            </blockquote>
-            <div class="quote-band__aside">
-              <p class="quote-band__attr" data-i18n="about.quote.bandAttr">— TÝM INOVASOLE</p>
-              <p class="eyebrow quote-band__eyebrow" data-i18n="about.quote.caption">
-                POŘÁD PROTOTYPUJEME – A POŘÁD BĚHÁME
-              </p>
-              <div class="deco__line" aria-hidden="true"></div>
-              <p class="deco__coords">OSTRAVA / 49,8209° N — 18,2625° E</p>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer surface-darker">

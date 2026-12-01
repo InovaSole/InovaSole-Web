@@ -50,6 +50,14 @@ Nothing was merged into `main`, nothing was deployed, no force-push was performe
 - Exit shadow blob fixed.
 - three.js and the Draco decoder vendored locally — **zero third-party requests** at runtime.
 
+### Figma content pass (final round)
+- All images on Prototyp, the O nás landing and the Tým page are now the actual Figma bitmaps, exported at 2× into `assets/images/figma/` (30 files, 832 KB) with a manifest.
+- Prototyp rebuilt in Figma order: SOLE/SENS hero + exploded render, specifications row, `Tři vrstvy` light band, `PROTOTYPE 01` PCB panel, three feature rows. The FSR matrix section is kept verbatim as the one deliberate addition.
+- O nás landing rebuilt to the Figma composition (KDO/JSME, intro, team photo, 4th card, 2× awards card). The timeline is intentionally kept in its own layout.
+- Home "Who we are" copy and stats aligned with Figma (04 / 02 / 2024) and the Blesk press photo added.
+- Team page: only the portraits replaced with the Figma exports.
+- The Blesk press photo is marked `is-rights-pending` until the owner confirms the licence.
+
 ### Content layout changes requested by the owner
 - The four scroll captions were removed; the animation now runs alongside the "Kdo jsme" and "Vize" sections.
 - The exploded-insole image was removed from the "Kdo jsme" block on Home (it remains in the Prototyp gallery and on `produkt.html`, where it illustrates the layers).
