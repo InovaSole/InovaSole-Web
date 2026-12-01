@@ -419,16 +419,19 @@ const insole = await initInsole3D({
 insole.setProgress(0);
 ```
 
-Import mapa (stejná jako v demu, **musí** být na stránce před modulem):
+Import mapa (three.js r169 je vendorovaný lokálně, **musí** být na stránce před modulem):
 
 ```html
 <script type="importmap">
 { "imports": {
-  "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
-  "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+  "three": "./js/vendor/three/build/three.module.min.js",
+  "three/addons/": "./js/vendor/three/examples/jsm/"
 } }
 </script>
 ```
+
+Draco dekodér se načítá z `js/vendor/three/examples/jsm/libs/draco/gltf/` (výchozí hodnota
+`DEFAULT_DRACO_PATH` v modulu). Za běhu neexistuje žádný požadavek na CDN.
 
 Vrací: `setProgress(p)`, `resize()`, `dispose()`, `setActive(bool)`, `ready` (bool),
 `reducedMotion` (bool), `breakpoint` (`'desktop' | 'mobile'`), `error` (string|null)

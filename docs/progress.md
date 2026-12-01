@@ -1,32 +1,105 @@
 # Project Progress
 
 ## Current phase
-Initialization.
+Implementation complete on `dev`. Awaiting the user's personal review before any merge or deployment.
+
+## Branching
+
+| Branch | Commit | Meaning |
+|---|---|---|
+| `main` | `4f87e06` | untouched original site |
+| `night/inovasole-rebuild` | `04f55e3` | audit preparation only |
+| `figma-baseline` | `cc83cae` | first complete website baseline |
+| `dev` | (head) | active development |
+
+Nothing was merged into `main`, nothing was deployed, no force-push was performed.
+
+## Commits on `dev`
+
+1. `chore: protect hardware source files from being published`
+2. `feat: implement faithful Figma website baseline`
+3. `feat: integrate scroll-driven SoleSens animation`
+4. `fix: address audit findings and vendor three.js locally`
+5. `fix: resolve final review findings` (this commit)
 
 ## Completed
-- Agent structure created.
-- Agent instructions populated.
-- Project documentation initialized.
 
-## Active tasks
-Discovery has not started.
+### Website
+- Five Czech pages: `index.html`, `o-nas.html`, `produkt.html`, `tym.html`, `kontakt.html`, plus `404.html` and a redirect stub `Sole Sens team.html` → `tym.html`.
+- Czech is the native language of the HTML; an EN/CZ switcher translates the whole site at runtime (`js/i18n.js`), persists the choice, updates `<html lang>`, title, description and OG tags. The URL does not change.
+- Design follows the Figma system: `#1E2128` / `#171A20` / `#F4F5F7` / `#16181D` / `#FF5F1F`, 24 px dot grid, 72/24 px margins, Figma type scale, stadium CTAs.
+- Responsive from 360 px to 1920 px with a fluid type scale; the absolute Figma layouts were converted to a real breakpoint system.
+- Accessibility: single `<h1>` per page, landmarks, skip link, mobile menu with `aria-expanded` / `inert` / Escape / focus return, visible focus rings, `prefers-reduced-motion`.
+- SEO: per-page title, description, canonical, OG/Twitter, `sitemap.xml`, `robots.txt`, `404.html`.
 
-## Git commits
-To be documented.
+### Typography
+- Local `InovaSole font` (variable, wght 300–500) instanced to Light 300 and Medium 500, subset to Latin + Latin Extended, converted to WOFF2 (~28 KB each) in `assets/fonts/`. The original TTF is **not** published.
 
-## Known issues
-To be documented after repository inspection.
+### 3D
+- `assets/models/insole-optimized.glb`: 3.45 MB → **779 KB** (Draco geometry, WebP normal maps, transmission material removed), 84 animation clips preserved bit-exactly (19-point verification, max delta 0).
+- `js/insole-3d.js` drives the original animation by scrubbing one merged clip from scroll progress. No timers, fully reversible, deterministic camera.
+- Desktop: pinned hero, 240 svh of scroll, model opens → internals → components → closes → exits, then the hero returns and the section releases.
+- Mobile: model stays at the Figma position for the whole sequence and never leaves the composition.
+- Fallbacks: `prefers-reduced-motion` and missing WebGL both degrade to a static poster with no pin and no long empty scroll.
+
+### Fixed from the audits
+- Contact form: in-flight guard, 15 s `AbortController` timeout, `response.ok` check, UI errors separated from network errors, focus moved to the success panel. Endpoint, field names (with diacritics), hidden fields and subject format are unchanged.
+- Time-based camera sway removed; camera is a pure function of scroll progress.
+- Dead animation windows compressed by a beat map; captions retimed to the real beats.
+- Mobile model framing fixed (the old demo cropped the insole on both sides).
+- Exit shadow blob fixed.
+- three.js and the Draco decoder vendored locally — **zero third-party requests** at runtime.
+
+### Content
+- Czech copy written natively for the Figma structure, not translated from the English.
+- All product numbers verified against the electronics project; unverifiable claims removed (see `docs/product.md`).
+- Dedicated FSR section on `produkt.html` explaining sensors vs. addressable points vs. electronic channels.
+
+## Test results (independent reviewer, two passes)
+
+- 5 pages × 6 viewports: 0 console errors, 0 failed requests, 0 horizontal overflow, CLS 0.
+- 3D: 60 fps (16.67 ms mean) on real GPU; 0 draw calls and 0 rAF callbacks when idle; scroll-back pixel-identical.
+- Time to first 3D frame: ~0.44 s on desktop (was ~3.5 s).
+- Contact form: empty / invalid / valid / double-click / network failure / HTTP 500 / non-JSON / `success:false` all behave correctly; double-click produces exactly one request. No real request was ever sent.
+- Reduced motion, WebGL-off, offline-after-load and breakpoint resizes all degrade correctly.
+- Accessibility: all previously failing contrast pairs fixed. The `SoleSens` wordmark keeps white on brand orange as a logotype (WCAG 1.4.3 exemption).
+
+## Known issues and limitations
+
+1. **No Figma frame exists for the new Home page.** The Home hero is a new composition built on the Figma system (the only Figma Home frame is the old English design). Pages 2–5 follow their Figma frames closely. This needs the user's explicit sign-off.
+2. **Clone of the reference video does not exist.** As agreed, `localhost:8080` and its source are the animation authority.
+3. The 3D model's closed silhouette is ~6 percentage points taller than the flattened Figma bitmap; width and centre match exactly. Documented in `docs/3d-animation-spec.md`.
+4. The PCB has no copper artwork in the web asset — the Blender build's copper material is dead code (`style_pcb` is defined twice). Nothing was invented to hide it.
+5. Press article URL, photo rights, GitHub URL and office hours are still unconfirmed, so they are not linked.
+6. The mobile hero was verified in headless Chromium only; a real iOS Safari pass is recommended.
+7. `assets/models/source/` (an exact copy of the Blender GLB) is git-ignored to avoid a 3.3 MB duplicate.
+8. `_archive/` keeps the old site for reference. It is excluded from Jekyll builds and disallowed in `robots.txt`, but it must not be republished.
+
+## How to run locally
+
+```bash
+cd /Users/viktorgajda/Desktop/InovaSole-Web
+python3 -m http.server 8100
+# open http://localhost:8100/
+```
+
+A plain static server is enough. Do not open the HTML via `file://` — the ES modules, import map and Draco decoder require HTTP.
+
+Rebuild notes:
+- The GLB is already built and committed. To regenerate it, see `assets/models/tools/`.
+- Fonts: `assets/fonts/InovaSole-{Light,Medium}.woff2`.
 
 ## Decisions
-- Plain HTML, CSS and Vanilla JavaScript.
-- No React in this implementation.
-- Figma is the visual source of truth.
-- Supplied video is the animation reference.
-- No automatic merge or deployment.
+
+- Czech native, English switchable.
+- Byte-for-byte Figma design tokens; layout is responsive rather than absolute.
+- No React, no build step, no framework.
+- Animation is the original Blender clip, scrubbed; no new animation was authored.
+- No login exists in this project and none was added.
+- Nothing is merged or deployed.
 
 ## Next steps
-1. Inspect Git status and existing branches.
-2. Inspect current website and login functionality.
-3. Inspect Figma and available MCP connection.
-4. Inspect Blender and animation assets.
-5. Prepare implementation plan.
+1. User review of the result.
+2. Confirm the Home composition and the remaining unverified content items.
+3. Optional: real-device pass (iOS Safari), Lighthouse run on the deployed domain.
+4. Optional: merge into `main` and deploy — only on explicit instruction.
