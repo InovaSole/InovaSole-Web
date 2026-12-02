@@ -47,13 +47,10 @@ if (hero) {
 
   const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
 
-  // Content → 3D input mapping. The module itself holds the closed pose until
-  // its animStart (q = 0.12, both windows), so p 0.04 maps to q 0.12: the
-  // opening starts almost immediately instead of after a quarter of the page.
-  //   p 0.00–0.04   closed hold (q = 0)
-  //   p 0.04–0.86   q 0.12 → 0.90 (desktop) / 0.97 (mobile animEnd)
+  // Content → 3D input mapping. No hold: q = 0.12 (the module's frame 1) at
+  // p = 0, so the model starts lifting on the very first scroll pixel.
+  //   p 0.00–0.86   q 0.12 → 0.90 (desktop) / 0.97 (mobile animEnd)
   //   p 0.86–1.00   desktop exit (q 0.90 → 1.00); mobile holds 0.97 (no exit)
-  const MODEL_HOLD_END = 0.04;
   const MODEL_EXIT_START = 0.86;
   const MODEL_ANIM_START = 0.12; // insole-3d DESKTOP/MOBILE.animStart
   const MODEL_ANIM_END = 0.9; // insole-3d DESKTOP.animEnd
@@ -66,28 +63,20 @@ if (hero) {
   const hasIdle = "requestIdleCallback" in window;
 
   function modelProgress(p) {
-    if (p <= MODEL_HOLD_END) return 0;
+    const t = clamp01(p / MODEL_EXIT_START);
     if (isCompact()) {
       if (p < MODEL_EXIT_START) {
-        return (
-          MODEL_ANIM_START +
-          ((p - MODEL_HOLD_END) / (MODEL_EXIT_START - MODEL_HOLD_END)) *
-            (MODEL_ANIM_END_MOBILE - MODEL_ANIM_START)
-        );
+        return MODEL_ANIM_START + t * (MODEL_ANIM_END_MOBILE - MODEL_ANIM_START);
       }
       return MODEL_ANIM_END_MOBILE; // closed pose, held — no exit on mobile
     }
     if (p < MODEL_EXIT_START) {
-      return (
-        MODEL_ANIM_START +
-        ((p - MODEL_HOLD_END) / (MODEL_EXIT_START - MODEL_HOLD_END)) *
-          (MODEL_ANIM_END - MODEL_ANIM_START)
-      );
+      return MODEL_ANIM_START + t * (MODEL_ANIM_END - MODEL_ANIM_START);
     }
     // Ease the exit so the model is still visibly leaving at p≈0.95 and is
     // fully gone only at p=1.
-    const t = (p - MODEL_EXIT_START) / (1 - MODEL_EXIT_START);
-    return MODEL_ANIM_END + (1 - MODEL_ANIM_END) * t * t;
+    const e = clamp01((p - MODEL_EXIT_START) / (1 - MODEL_EXIT_START));
+    return MODEL_ANIM_END + (1 - MODEL_ANIM_END) * e * e;
   }
 
   /* ------------------------------------------------------------ media placement */
