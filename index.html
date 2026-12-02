@@ -51,9 +51,18 @@
     <link
       rel="preload"
       as="image"
+      media="(max-width: 767px)"
+      href="assets/models/insole-poster-mobile.webp"
+      imagesrcset="assets/models/insole-poster-mobile-450.webp 450w, assets/models/insole-poster-mobile.webp 900w"
+      imagesizes="470px"
+    />
+    <link
+      rel="preload"
+      as="image"
+      media="(min-width: 768px)"
       href="assets/models/insole-poster.webp"
       imagesrcset="assets/models/insole-poster-450.webp 450w, assets/models/insole-poster.webp 900w, assets/models/insole-poster-1800.webp 1800w"
-      imagesizes="(max-width: 767px) 470px, 900px"
+      imagesizes="999px"
     />
 
     <link rel="stylesheet" href="css/base.css" />
@@ -145,23 +154,33 @@
       <div class="sequence" id="hero">
           <div class="sequence__media">
             <div class="hero__media" data-hero-media>
-            <img
-              class="hero__poster"
-              id="insole-poster"
-              src="assets/models/insole-poster.webp"
-              srcset="
-                assets/models/insole-poster-450.webp   450w,
-                assets/models/insole-poster.webp       900w,
-                assets/models/insole-poster-1800.webp 1800w
-              "
-              sizes="(max-width: 767px) 470px, 900px"
-              width="900"
-              height="707"
-              alt="Chytrá běžecká vložka SoleSens – prototyp s ohebnou deskou a maticí tlakových senzorů."
-              data-i18n-alt="hero.insole.alt"
-              fetchpriority="high"
-              decoding="async"
-            />
+            <picture>
+              <source
+                media="(max-width: 767px)"
+                srcset="
+                  assets/models/insole-poster-mobile-450.webp 450w,
+                  assets/models/insole-poster-mobile.webp     900w
+                "
+                sizes="470px"
+              />
+              <img
+                class="hero__poster"
+                id="insole-poster"
+                src="assets/models/insole-poster.webp"
+                srcset="
+                  assets/models/insole-poster-450.webp   450w,
+                  assets/models/insole-poster.webp       900w,
+                  assets/models/insole-poster-1800.webp 1800w
+                "
+                sizes="999px"
+                width="900"
+                height="707"
+                alt="Chytrá běžecká vložka SoleSens – prototyp s ohebnou deskou a maticí tlakových senzorů."
+                data-i18n-alt="hero.insole.alt"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
             <!-- The 3D stage removes [hidden] before initInsole3D(); the canvas
                  stays at opacity 0 until the module draws its first frame. -->
             <canvas class="hero-canvas" id="insole-canvas" aria-hidden="true" hidden></canvas>

@@ -93,10 +93,36 @@ const BEATS = [
 // [u, v] is the look-at offset in the camera plane (metres) and d the distance (metres) at
 // which the closed insole reproduces the Figma silhouette exactly (57.2 % of the media-box
 // width, centred at 51.3 % / 60.1 %). This is the p = 0 framing and must not change.
+// Mobile keeps the Figma framing verbatim. Desktop is *solved* at load/resize (see
+// solveClosedState) — these values are only the seed for that solve.
 const CLOSED = {
   desktop: { u: 0.0146, v: 0.0638, d: 0.9374 },
   mobile: { u: 0.0149, v: 0.0624, d: 0.9142 },
 };
+
+/**
+ * CLOSED framing rules for desktop: the whole closed silhouette is fitted inside the *visible*
+ * part of the media box, as large as it can be, clear of the text column on the left.
+ *
+ *   left bound   media-box left edge + insetLeft (the text column ends ~675 px at 1440)
+ *   right bound  viewport width − marginRight
+ *   vertical     centred at centreY of the viewport, clamped inside the media box
+ *
+ * At 1440 × 900 this yields a silhouette of ≈ 681 × 391 px, i.e. 47.3 % of the viewport width,
+ * fully visible (the old Figma framing was 571 px wide with ~50 px cut off by the right edge).
+ */
+const CLOSED_FIT = {
+  insetLeft: 10,     // px from the media-box edge
+  marginRight: 0.04, // fraction of viewport width
+  marginY: 0.045,    // fraction of viewport height (top and bottom)
+  centreY: 0.475,    // fraction of viewport height
+  fill: 0.995,       // use 99.5 % of the fitted rect
+};
+
+/** Vertex stride used when measuring the true (painted) silhouette, in vertices. */
+const SILHOUETTE_STRIDE = 3;
+/** Coarser stride for the per-frame height guard (cheap enough for every scroll step). */
+const SILHOUETTE_STRIDE_FAST = 8;
 
 /**
  * Progress windows for the camera move (separate from the animation beats — the animation
@@ -240,30 +266,30 @@ function projectBoxNdc(box, state, aspect, out = _proj) {
  * from the measured pose instead of a magic constant. The horizontal bleed of the closed
  * insole (the Figma composition) is deliberately not constrained.
  */
-function heightFitDistance(box, u, v, aspect, yMin, yMax) {
+function heightFitSilhouette(parts, state, aspect, yMin, yMax) {
   const b = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
-  let lo = 0.2;
-  let hi = 8;
-  for (let i = 0; i < 22; i++) {
-    const mid = (lo + hi) / 2;
-    projectBoxNdc(box, { d: mid, u, v }, aspect, b);
-    if (b.minY >= yMin && b.maxY <= yMax) hi = mid;
-    else lo = mid;
+  let d = state.d;
+  for (let i = 0; i < 3; i++) {
+    projectVerticesNdc(parts, { u: state.u, v: state.v, d }, aspect, SILHOUETTE_STRIDE_FAST, b);
+    const height = b.maxY - b.minY;
+    const allowed = yMax - yMin;
+    if (height <= allowed * 1.0005) break;
+    d *= height / allowed;
   }
-  return hi;
+  return d;
 }
 
 /**
  * Iteratively solve { d, u, v } so that the projected box fits `target`
  * ({ cx, cy, halfW, halfH } in NDC) and is centred on it.
  */
-function solveRig(box, aspect, target, seed) {
+function solveInto(measureFn, aspect, target, seed) {
   let d = seed ? seed.d : 1;
   let u = seed ? seed.u : 0;
   let v = seed ? seed.v : 0;
   const b = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
   for (let i = 0; i < 40; i++) {
-    projectBoxNdc(box, { d, u, v }, aspect, b);
+    measureFn({ d, u, v }, aspect, b);
     const scale = Math.max(
       (b.maxX - b.minX) / (2 * target.halfW),
       (b.maxY - b.minY) / (2 * target.halfH),
@@ -276,6 +302,59 @@ function solveRig(box, aspect, target, seed) {
     v += ey * d * TAN_HALF_FOV;
   }
   return { u, v, d };
+}
+
+/** Fit the world-space AABB of the exploded assembly (conservative, as specified). */
+function solveRig(box, aspect, target, seed) {
+  return solveInto((state, a, out) => projectBoxNdc(box, state, a, out), aspect, target, seed);
+}
+
+/**
+ * Fit the *painted* silhouette: every Nth vertex of the current pose, projected. Used for the
+ * closed state, where the conservative AABB would waste ~30 % of the frame.
+ */
+function projectVerticesNdc(parts, state, aspect, stride, out = _proj) {
+  const { dir, fwd, right, up } = CAM_BASIS;
+  const tx = right[0] * state.u + up[0] * state.v;
+  const ty = right[1] * state.u + up[1] * state.v;
+  const tz = right[2] * state.u + up[2] * state.v;
+  const px = tx + dir[0] * state.d;
+  const py = ty + dir[1] * state.d;
+  const pz = tz + dir[2] * state.d;
+  const kx = 1 / (TAN_HALF_FOV * aspect);
+  const ky = 1 / TAN_HALF_FOV;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let p = 0; p < parts.length; p++) {
+    const part = parts[p];
+    const m = part.object.matrixWorld.elements;
+    const arr = part.positions.array;
+    const n = part.positions.count;
+    for (let i = 0; i < n; i += stride) {
+      const ix = i * 3;
+      const x = arr[ix];
+      const y = arr[ix + 1];
+      const z = arr[ix + 2];
+      const vx = m[0] * x + m[4] * y + m[8] * z + m[12] - px;
+      const vy = m[1] * x + m[5] * y + m[9] * z + m[13] - py;
+      const vz = m[2] * x + m[6] * y + m[10] * z + m[14] - pz;
+      const depth = vx * fwd[0] + vy * fwd[1] + vz * fwd[2];
+      const sd = depth < 1e-3 ? 1e-3 : depth;
+      const nx = (vx * right[0] + vy * right[1] + vz * right[2]) * kx / sd;
+      const ny = (vx * up[0] + vy * up[1] + vz * up[2]) * ky / sd;
+      if (nx < minX) minX = nx;
+      if (nx > maxX) maxX = nx;
+      if (ny < minY) minY = ny;
+      if (ny > maxY) maxY = ny;
+    }
+  }
+  out.minX = minX;
+  out.maxX = maxX;
+  out.minY = minY;
+  out.maxY = maxY;
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -508,20 +587,26 @@ export async function initInsole3D(options = {}) {
   // Per-mesh local bounding boxes are collected once; every later measurement transforms
   // their 8 corners (≈660 points), which is far cheaper than re-reading 56 k vertices.
   const partBoxes = [];
+  const parts = []; // { object, positions } — vertex refs for the painted-silhouette measure
   const _corner = new THREE.Vector3();
   const _box = new THREE.Box3();
   const explodedBox = new THREE.Box3();
   let explodedState = null; // { u, v, d } solved for the current canvas + viewport
+  let closedState = null; // desktop CLOSED state solved from the painted silhouette
+  let closedInfo = null; // last closed fit (QA / docs)
   const currentBox = new THREE.Box3(); // world box of the pose currently applied
 
   function collectPartBoxes() {
     partBoxes.length = 0;
+    parts.length = 0;
     model.traverse((obj) => {
       if (!obj.isMesh || !obj.geometry) return;
       if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
       const box = obj.geometry.boundingBox;
       if (!box || box.isEmpty()) return;
       partBoxes.push({ object: obj, box });
+      const positions = obj.geometry.attributes && obj.geometry.attributes.position;
+      if (positions && positions.array) parts.push({ object: obj, positions });
     });
   }
 
@@ -602,12 +687,97 @@ export async function initInsole3D(options = {}) {
     };
   }
 
+  /**
+   * Target rect for the CLOSED state (NDC, relative to the canvas centre): the visible part of
+   * the media box, inset on the left so the insole never runs into the text column, with a
+   * viewport-proportional margin on the right, centred horizontally on that span and at
+   * CLOSED_FIT.centreY vertically (clamped so the silhouette stays inside the box).
+   */
+  function closedFitTarget() {
+    const rect = canvas.getBoundingClientRect();
+    const vw = window.innerWidth || document.documentElement.clientWidth || rect.right;
+    const vh = window.innerHeight || document.documentElement.clientHeight || rect.bottom;
+    const visLeft = Math.max(rect.left, 0);
+    const visRight = Math.min(rect.right, vw);
+    const visTop = Math.max(rect.top, 0);
+    const visBottom = Math.min(rect.bottom, vh);
+    const left = Math.max(visLeft + CLOSED_FIT.insetLeft, visLeft);
+    const right = Math.min(visRight, vw - CLOSED_FIT.marginRight * vw);
+    const top = Math.max(visTop, CLOSED_FIT.marginY * vh);
+    const bottom = Math.min(visBottom, vh - CLOSED_FIT.marginY * vh);
+    const cx = (left + right) / 2;
+    const cy = clamp(CLOSED_FIT.centreY * vh, top, bottom);
+    const halfWpx = Math.max(24, ((right - left) / 2) * CLOSED_FIT.fill);
+    const halfHpx = Math.max(24, (Math.min(cy - top, bottom - cy)) * CLOSED_FIT.fill);
+    const cxCanvas = rect.left + rect.width / 2;
+    const cyCanvas = rect.top + rect.height / 2;
+    const halfW = rect.width / 2;
+    const halfH = rect.height / 2;
+    return {
+      aspect: rect.width / Math.max(1, rect.height),
+      target: { cx: (cx - cxCanvas) / halfW, cy: (cyCanvas - cy) / halfH, halfW: halfWpx / halfW, halfH: halfHpx / halfH },
+      px: { left, right, top, bottom, cx, cy, halfW: halfWpx, halfH: halfHpx },
+    };
+  }
+
+  /**
+   * Solve the CLOSED camera state.
+   *
+   * Monumental framing is applied from 1024 px up: below that the media box is short and the
+   * caption column reaches into it, so the previous (Figma) framing is kept — the mobile layout
+   * (<768) is untouched by design.
+   */
+  function solveClosedState() {
+    const vw = window.innerWidth || canvas.getBoundingClientRect().right;
+    if (api.breakpoint === 'mobile' || !parts.length || vw < 1024) {
+      closedState = null;
+      closedInfo = null;
+      return;
+    }
+    const fit = closedFitTarget();
+    poseAt(1);
+    root.updateMatrixWorld(true);
+    const seed = closedState || CLOSED.desktop;
+    const state = solveInto(
+      (st, a, out) => projectVerticesNdc(parts, st, a, SILHOUETTE_STRIDE, out),
+      fit.aspect,
+      fit.target,
+      seed,
+    );
+    // The vertical centre is a preference, not a hard rule: if the fitted silhouette would
+    // leave the visible box, re-solve centred inside it instead.
+    const probe = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+    projectVerticesNdc(parts, state, fit.aspect, SILHOUETTE_STRIDE, probe);
+    const rect = canvas.getBoundingClientRect();
+    const cyCanvas = rect.top + rect.height / 2;
+    const halfH = rect.height / 2;
+    const y0 = cyCanvas - probe.maxY * halfH;
+    const y1 = cyCanvas - probe.minY * halfH;
+    const visTop = Math.max(rect.top, 0);
+    const visBottom = Math.min(rect.bottom, window.innerHeight || rect.bottom);
+    let final = state;
+    if (y0 < visTop - 0.5 || y1 > visBottom + 0.5) {
+      const cy = (Math.max(visTop, 0) + visBottom) / 2;
+      const half = ((visBottom - Math.max(visTop, 0)) / 2) * CLOSED_FIT.fill;
+      const retry = { ...fit, target: { ...fit.target, cy: (cyCanvas - cy) / halfH, halfH: half / halfH } };
+      final = solveInto(
+        (st, a, out) => projectVerticesNdc(parts, st, a, SILHOUETTE_STRIDE, out),
+        fit.aspect,
+        retry.target,
+        state,
+      );
+    }
+    closedState = final;
+    closedInfo = { ...fit, state: { ...final } };
+  }
+
   /** Solve the EXPLODED camera state for the current canvas / viewport. */
   function refreshFraming() {
     if (!model || !partBoxes.length) return;
     const fit = fitTarget();
     const seed = explodedState || { u: CLOSED[api.breakpoint].u, v: CLOSED[api.breakpoint].v, d: CLOSED[api.breakpoint].d };
     explodedState = solveRig(explodedBox, fit.aspect, fit.target, seed);
+    solveClosedState();
   }
 
   /** Camera for a rig state. */
@@ -625,7 +795,7 @@ export async function initInsole3D(options = {}) {
    * Returns the "openness" (0 = closed framing, 1 = exploded framing).
    */
   function applyRig(p) {
-    const closed = CLOSED[api.breakpoint];
+    const closed = closedState || CLOSED[api.breakpoint];
     const windows = RIG[api.breakpoint];
     if (!explodedState) {
       setCamera(closed.u, closed.v, closed.d);
@@ -692,9 +862,8 @@ export async function initInsole3D(options = {}) {
     // While the assembly is on stage, guarantee its height stays inside the visible canvas.
     // (Skipped during the exit: the model is supposed to leave.)
     const stage = !reducedMotion && p < (api.breakpoint === 'mobile' ? MOBILE.exitStart : DESKTOP.exitStart);
-    if (stage && partBoxes.length) {
+    if (stage && parts.length) {
       root.updateMatrixWorld(true);
-      measureWorldBox(currentBox);
       const rect = canvas.getBoundingClientRect();
       const vw = window.innerWidth || rect.right;
       const vh = window.innerHeight || rect.bottom;
@@ -702,7 +871,7 @@ export async function initInsole3D(options = {}) {
       const halfH = rect.height / 2;
       const yMax = (cyc - Math.max(rect.top, FIT_MARGIN * vh)) / halfH;
       const yMin = (cyc - Math.min(rect.bottom, vh - FIT_MARGIN * vh)) / halfH;
-      const floor = heightFitDistance(currentBox, rig.u, rig.v, rect.width / Math.max(1, rect.height), yMin, yMax);
+      const floor = heightFitSilhouette(parts, rig, rect.width / Math.max(1, rect.height), yMin, yMax);
       if (floor > rig.d * 1.002) setCamera(rig.u, rig.v, floor);
     }
     const exit = applyExit(reducedMotion ? 0 : p);
@@ -743,6 +912,15 @@ export async function initInsole3D(options = {}) {
       y0: Math.max(rect.top, 0),
       y1: Math.min(rect.bottom, vh),
     };
+    // True painted silhouette (every Nth vertex), which is what the eye — and the poster —
+    // see. The AABB above is the conservative bound used by the exploded fit.
+    const sb = projectVerticesNdc(parts, rig, rect.width / Math.max(1, rect.height), SILHOUETTE_STRIDE, {
+      minX: 0, maxX: 0, minY: 0, maxY: 0,
+    });
+    const sx0 = cxc + sb.minX * (rect.width / 2);
+    const sx1 = cxc + sb.maxX * (rect.width / 2);
+    const sy0 = cyc - sb.maxY * (rect.height / 2);
+    const sy1 = cyc - sb.minY * (rect.height / 2);
     const out = {
       p: value,
       frame: lastFrame,
@@ -752,6 +930,12 @@ export async function initInsole3D(options = {}) {
       v: rig.v,
       box: { x0, x1, y0, y1 },
       pct: { x0: x0 / vw, x1: x1 / vw, y0: y0 / vh, y1: y1 / vh, w: (x1 - x0) / vw, h: (y1 - y0) / vh },
+      silhouette: { x0: sx0, x1: sx1, y0: sy0, y1: sy1, w: sx1 - sx0, h: sy1 - sy0 },
+      silhouettePct: {
+        x0: sx0 / vw, x1: sx1 / vw, y0: sy0 / vh, y1: sy1 / vh,
+        w: (sx1 - sx0) / vw, h: (sy1 - sy0) / vh,
+        cx: (sx0 + sx1) / 2 / vw, cy: (sy0 + sy1) / 2 / vh,
+      },
       visible: vis,
       clip: {
         left: x0 < vis.x0 - 0.5,
@@ -759,6 +943,15 @@ export async function initInsole3D(options = {}) {
         top: y0 < vis.y0 - 0.5,
         bottom: y1 > vis.y1 + 0.5,
       },
+      silhouetteClip: {
+        left: sx0 < vis.x0 - 0.5,
+        right: sx1 > vis.x1 + 0.5,
+        top: sy0 < vis.y0 - 0.5,
+        bottom: sy1 > vis.y1 + 0.5,
+      },
+      closedFit: closedInfo
+        ? { px: closedInfo.px, state: closedInfo.state, breakpoint: api.breakpoint }
+        : null,
     };
     applyProgress(saved);
     return out;
