@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stránka nenalezena | InovaSole</title>
+    <meta
+      name="description"
+      content="Tato stránka neexistuje nebo se přesunula. Vraťte se na úvod webu InovaSole."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1E2128" />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="InovaSole" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+
+    <link rel="preload" href="/assets/fonts/InovaSole-Medium.woff2" as="font" type="font/woff2" crossorigin />
+
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/layout.css" />
+    <link rel="stylesheet" href="/css/components.css" />
+    <link rel="stylesheet" href="/css/pages.css" />
+
+    <script type="module" src="/js/nav.js"></script>
+  </head>
+
+  <body id="top" data-page="notfound">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Přeskočit na obsah</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="wordmark" href="/" aria-label="InovaSole — domů">
+          <img
+            class="brand-mark"
+            src="assets/logo/inovasole-mark-white.svg"
+            alt=""
+            aria-hidden="true"
+            width="27"
+            height="30"
+          />
+        </a>
+
+        <nav class="site-nav" aria-label="Hlavní navigace">
+          <a href="/" data-i18n="nav.home">Domů</a>
+          <a href="/o-nas.html" data-i18n="nav.about">O nás</a>
+          <a href="/produkt.html" data-i18n="nav.prototype">Prototyp</a>
+          <a href="/tym.html" data-i18n="nav.team">Tým</a>
+          <a href="/kontakt.html" data-i18n="nav.contact">Kontakt</a>
+        </nav>
+
+        <div class="lang-switch lang-switch--desktop" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-lang="cs" aria-pressed="true">CS</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Otevřít navigaci"
+        >
+          <span class="menu-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu" hidden inert>
+      <nav class="mobile-menu__nav" aria-label="Mobilní navigace">
+        <a href="/"><span>01</span><span data-i18n="nav.home">Domů</span></a>
+        <a href="/o-nas.html"><span>02</span><span data-i18n="nav.about">O nás</span></a>
+        <a href="/produkt.html"><span>03</span><span data-i18n="nav.prototype">Prototyp</span></a>
+        <a href="/tym.html"><span>04</span><span data-i18n="nav.team">Tým</span></a>
+        <a href="/kontakt.html"><span>05</span><span data-i18n="nav.contact">Kontakt</span></a>
+      </nav>
+      <div class="mobile-menu__foot">
+        <a class="mobile-menu__mail" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
+        <div class="lang-switch" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-lang="cs" aria-pressed="true">CS</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+
+    <main id="main">
+      <section class="page-hero" aria-labelledby="notfound-title">
+        <div class="container">
+          <p class="eyebrow" data-i18n="notfound.eyebrow">CHYBA 404</p>
+          <h1 class="t-display" id="notfound-title">404</h1>
+          <p class="page-hero__lead t-lead" data-i18n="notfound.lead">Tady nic není.</p>
+          <p class="page-hero__sub" data-i18n="notfound.body">
+            Stránka, kterou hledáte, neexistuje nebo se přesunula. Začněte prosím z úvodu.
+          </p>
+          <p class="notfound__actions">
+            <a class="btn btn--dark" href="/index.html" data-i18n="notfound.cta">Zpět na úvod</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer surface-darker">
+      <div class="container site-footer__inner">
+        <div class="site-footer__lead">
+          <h2 class="site-footer__title" data-i18n="footer.title">Pojďme se spojit.</h2>
+          <p class="site-footer__note" data-i18n="footer.note">
+            Máte otázku, nápad nebo jen zvědavost? Napište nám.
+          </p>
+          <a class="site-footer__email" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
+          <p class="site-footer__location" data-i18n="footer.location">Ostrava, Česká republika</p>
+        </div>
+
+        <div class="site-footer__links">
+          <a href="https://www.instagram.com/inovasole" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 11 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M1 5h8.5M6 1.5 9.5 5 6 8.5" />
+            </svg>
+            Instagram
+          </a>
+        </div>
+
+        <a class="bubble" href="#top" aria-label="Nahoru" data-i18n-aria="ui.back.top">
+          <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 16.5v-14M1.8 7.3 7 2.1l5.2 5.2" />
+          </svg>
+        </a>
+
+        <div class="site-footer__bottom">
+          <p class="site-footer__status" data-i18n="footer.status">SoleSens je prototyp ve vývoji.</p>
+          <p class="site-footer__legal">
+            <img
+              class="site-footer__mark"
+              src="assets/logo/inovasole-mark-orange.svg"
+              alt=""
+              aria-hidden="true"
+              width="22"
+              height="24"
+            />
+            <span data-i18n="footer.legal">© 2026 InovaSole. Všechna práva vyhrazena.</span>
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

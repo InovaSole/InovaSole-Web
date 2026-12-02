@@ -1,368 +1,519 @@
 <!doctype html>
-<html lang="cs" class="snap-scroll">
+<html lang="cs">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>InovaSole</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chytrá běžecká vložka SoleSens | InovaSole</title>
+    <meta
+      name="description"
+      content="Vyvíjíme SoleSens – chytrou běžeckou vložku, která snímá tlak pod chodidlem a ukazuje, jak skutečně běháte. Prototyp z Ostravy."
+    />
+    <link rel="canonical" href="https://inovasole.com/" />
+    <meta name="theme-color" content="#1E2128" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:site_name" content="InovaSole" />
+    <meta property="og:title" content="Chytrá běžecká vložka SoleSens | InovaSole" />
+    <meta
+      property="og:description"
+      content="Vyvíjíme SoleSens – chytrou běžeckou vložku, která snímá tlak pod chodidlem a ukazuje, jak skutečně běháte. Prototyp z Ostravy."
+    />
+    <meta property="og:url" content="https://inovasole.com/" />
+    <meta property="og:image" content="https://inovasole.com/assets/models/insole-poster.png" />
+    <meta property="og:image:width" content="900" />
+    <meta property="og:image:height" content="707" />
+    <meta
+      property="og:image:alt"
+      content="Chytrá běžecká vložka SoleSens – prototyp s ohebnou deskou a maticí tlakových senzorů."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Chytrá běžecká vložka SoleSens | InovaSole" />
+    <meta
+      name="twitter:description"
+      content="Chytrá běžecká vložka, která měří tlak pod chodidlem. Prototyp z Ostravy."
+    />
+    <meta name="twitter:image" content="https://inovasole.com/assets/models/insole-poster.png" />
 
-    <!--  FAVICONY - první svg (preferované), .ico se nelinkuje aby se stránka načetla rychleji, pro starší prohlížeče je ponechána v kořenovém adresáři  -->
-
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="InovaSole" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
-    
 
-    <!-- Načtení knihovny model-viewer POUZE JEDNOU do sekce HEAD -->
-    <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+    <link
+      rel="preload"
+      href="assets/fonts/InovaSole-Medium.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      media="(max-width: 767px)"
+      href="assets/models/insole-poster-mobile.webp"
+      imagesrcset="assets/models/insole-poster-mobile-450.webp 450w, assets/models/insole-poster-mobile.webp 900w"
+      imagesizes="470px"
+    />
+    <link
+      rel="preload"
+      as="image"
+      media="(min-width: 768px)"
+      href="assets/models/insole-poster.webp"
+      imagesrcset="assets/models/insole-poster-450.webp 450w, assets/models/insole-poster.webp 1440w, assets/models/insole-poster-1800.webp 1800w"
+      imagesizes="100vw"
+    />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /> 
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/pages.css" />
 
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" />
-    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/coolvetica"  />
+    <!-- three r169 for the hero insole module (js/insole-3d.js). Must come before
+         the first module script. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./js/vendor/three/build/three.module.min.js",
+          "three/addons/": "./js/vendor/three/examples/jsm/"
+        }
+      }
+    </script>
 
-    <link rel="stylesheet" href="style.css" />
-
-    <script src="JAVASCRIPT NOW.js" defer></script>
-
+    <script type="module" src="js/nav.js"></script>
+    <script type="module" src="js/reveal.js"></script>
+    <script type="module" src="js/hero.js"></script>
   </head>
 
-  <body id="bg">
+  <body data-page="home">
+    <a class="skip-link" href="#main" data-i18n="ui.skip">Přeskočit na obsah</a>
 
-    <header>
-      <nav class="horni-lista">
-        <!-- Horní lišta (Navigační menu) -->
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="wordmark" href="index.html" aria-label="InovaSole — domů">
+          <img
+            class="brand-mark"
+            src="assets/logo/inovasole-mark-white.svg"
+            alt=""
+            aria-hidden="true"
+            width="27"
+            height="30"
+          />
+        </a>
 
-        <div id="menu" class="visible">
-          <a href="#" class="nav-odkaz-domu active">Domů</a>
-          <a href="o-nas.html" class="produkt">O nás</a>
-          <a href="produkt.html" class="produkt">Produkt</a>
-          <a href="Sole Sens team.html" class="team">Team</a>
-          <a href="kontakt.html" class="produkt">Kontakt</a>
-        </div>
-      </nav>
-    </header>
-
-    <article>
-    <div id="podmenu" class="horni-lista">
-      <a href="index.html" class="produkt">Domů</a>
-    </div>
-
-    <div style="display: flex; justify-content: flex-end">
-      <header class="navbar">
-        <button class="hamburger" id="hamburger" aria-label="Otevřít navigaci">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-      </header>
-
-      <nav class="mobilni-menu" role="navigation" aria-label="Hlavní navigace">
-
-          <ul class="mobile-nav">
-            <li><a href="index.html" class="nav-active">Domů</a></li>
-            <li><a href="o-nas.html">O nás</a></li>
-            <li><a href="produkt.html">Produkt</a></li>
-            <li><a href="Sole Sens team.html">Team</a></li>
-            <li><a href="kontakt.html">kontakt</a></li>
-          </ul>
-
+        <nav class="site-nav" aria-label="Hlavní navigace">
+          <a href="index.html" aria-current="page" data-i18n="nav.home">Domů</a>
+          <a href="o-nas.html" data-i18n="nav.about">O nás</a>
+          <a href="produkt.html" data-i18n="nav.prototype">Prototyp</a>
+          <a href="tym.html" data-i18n="nav.team">Tým</a>
+          <a href="kontakt.html" data-i18n="nav.contact">Kontakt</a>
         </nav>
 
-    </div>
+        <div class="lang-switch lang-switch--desktop" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-lang="cs" aria-pressed="true">CS</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
 
-    <!-- prostredni nadpis -->
-    <div class="pozice-nadpisu" id="vraceni">
-      <h1 class="shadow velky-nadpis">
-        <span class="zalomeni">Sole</span><wbr><span>Sens</span>
-        <h3 class="shadow maly-nadpis"><span class="zvyrazneni">Svoboda</span> v každém kroku</h3>
-      </h1>
-
-      <?xml version="1.0" encoding="utf-8"?>
-
-      <a href="#slide1" class="obal-svg">
-        <svg
-          class="svgsipka"
-          viewBox="0 -19.04 75.804 75.804"
-          xmlns="http://www.w3.org/2000/svg"
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Otevřít navigaci"
         >
-          <g
-            id="Group_67"
-            data-name="Group 67"
-            transform="translate(-798.203 -587.815)"
-          >
-            <path
-              id="Path_59"
-              data-name="Path 59"
-              d="M798.2,589.314a1.5,1.5,0,0,1,2.561-1.06l33.56,33.556a2.528,2.528,0,0,0,3.564,0l33.558-33.556a1.5,1.5,0,1,1,2.121,2.121l-33.558,33.557a5.53,5.53,0,0,1-7.807,0l-33.56-33.557A1.5,1.5,0,0,1,798.2,589.314Z"
-              fill="#ffff"
+          <span class="menu-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu" hidden inert>
+      <nav class="mobile-menu__nav" aria-label="Mobilní navigace">
+        <a href="index.html" aria-current="page"><span>01</span><span data-i18n="nav.home">Domů</span></a>
+        <a href="o-nas.html"><span>02</span><span data-i18n="nav.about">O nás</span></a>
+        <a href="produkt.html"><span>03</span><span data-i18n="nav.prototype">Prototyp</span></a>
+        <a href="tym.html"><span>04</span><span data-i18n="nav.team">Tým</span></a>
+        <a href="kontakt.html"><span>05</span><span data-i18n="nav.contact">Kontakt</span></a>
+      </nav>
+
+      <div class="mobile-menu__foot">
+        <a class="mobile-menu__mail" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
+        <div class="lang-switch" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-lang="cs" aria-pressed="true">CS</button>
+          <span class="lang-switch__sep" aria-hidden="true">/</span>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+
+    <main id="main">
+      <!-- Sequence — the sticky 3D media layer spans the intro, "Kdo jsme" and
+           "Vize" on desktop (>=1024). js/hero.js drives the model from this
+           sequence's progress; below 1024 the model is pinned only in the intro. -->
+      <div class="sequence" id="hero">
+          <div class="sequence__media">
+            <div class="hero__media" data-hero-media>
+            <picture>
+              <source
+                media="(max-width: 767px)"
+                srcset="
+                  assets/models/insole-poster-mobile-450.webp 450w,
+                  assets/models/insole-poster-mobile.webp     900w
+                "
+                sizes="470px"
+              />
+              <img
+                class="hero__poster"
+                id="insole-poster"
+                src="assets/models/insole-poster.webp"
+                srcset="
+                  assets/models/insole-poster-450.webp   450w,
+                  assets/models/insole-poster.webp       1440w,
+                  assets/models/insole-poster-1800.webp 1800w
+                "
+                sizes="100vw"
+                width="1440"
+                height="900"
+                alt="Chytrá běžecká vložka SoleSens – prototyp s ohebnou deskou a maticí tlakových senzorů."
+                data-i18n-alt="hero.insole.alt"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
+            <!-- The 3D stage removes [hidden] before initInsole3D(); the canvas
+                 stays at opacity 0 until the module draws its first frame. -->
+            <canvas class="hero-canvas" id="insole-canvas" aria-hidden="true" hidden></canvas>
+          </div>
+          </div>
+
+        <section class="hero-intro" id="top" aria-labelledby="hero-title">
+          <div class="hero-intro__viewport">
+          <div class="hero__content">
+            <p class="eyebrow hero__eyebrow" data-i18n="home.hero.eyebrow">
+              PROTOTYP VE VÝVOJI — OSTRAVA
+            </p>
+            <h1 class="hero__title" id="hero-title">
+              Sole<span class="mark">Sens</span>
+            </h1>
+            <p class="hero__tagline" data-i18n="home.hero.tagline">Svoboda v každém kroku.</p>
+            <p class="hero__subline" data-i18n="home.hero.subline">
+              Chytrá běžecká vložka, která měří tlak pod chodidlem a ukazuje, jak skutečně běháte.
+            </p>
+          </div>
+
+          <div class="hero__bottom">
+            <div class="hero__asides">
+              <a class="hero__more" href="#kdo-jsme">
+                <span class="hero__rule" aria-hidden="true"></span>
+                <span data-i18n="home.hero.more">Zjistit víc</span>
+              </a>
+            </div>
+
+            <div class="hero__actions">
+              <a class="hero__cta hero__cta--desktop" href="#prototyp">
+                <span data-i18n="home.hero.cta">Prohlédnout prototyp</span>
+                <span class="hero__pill" aria-hidden="true">
+                  <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 1.5v14M1.8 10.2 7 15.4l5.2-5.2" />
+                  </svg>
+                </span>
+              </a>
+              <a class="hero__cta hero__cta--mobile" href="kontakt.html">
+                <span data-i18n="home.hero.ctaMobile">KONTAKT — NAPIŠTE NÁM</span>
+              </a>
+            </div>
+          </div>
+
+          <a class="hero__bubble" href="#kdo-jsme" aria-hidden="true" tabindex="-1">
+            <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 1.5v14M1.8 10.2 7 15.4l5.2-5.2" />
+            </svg>
+          </a>
+
+          <p class="hero__scroll" aria-hidden="true">
+            <span data-i18n="home.hero.scroll">POSUNOUT</span>
+          </p>
+          </div>
+        </section>
+
+      <!-- 01 — Kdo jsme -->
+      <section class="section who" id="kdo-jsme" aria-labelledby="who-title">
+        <div class="container">
+          <div class="who__layout">
+            <div class="who__text">
+              <div class="section-head">
+                <p class="eyebrow" data-i18n="home.who.eyebrow">KDO JSME</p>
+                <h2 class="t-h2" id="who-title">
+                  <span class="t-line" data-i18n="home.who.title1">Stavíme vložku,</span>
+                  <span class="t-line"
+                    ><span data-i18n="home.who.title2a">která</span>
+                    <span class="mark mark--inline" data-i18n="home.who.title2b">měří.</span></span
+                  >
+                </h2>
+                <p class="section-head__body" data-i18n="home.who.body">Jsme čtyři studenti z Ostravy. Navrhujeme ohebnou elektroniku, píšeme firmware a stavíme aplikaci, která z naměřených dat udělá srozumitelnou informaci.</p>
+              </div>
+            </div>
+
+            <div class="stats stats--3 who__stats">
+              <div class="stat">
+                <span class="stat__value">04</span>
+                <span class="stat__label" data-i18n="home.who.stat1">členové týmu</span>
+              </div>
+              <div class="stat">
+                <span class="stat__value">02</span>
+                <span class="stat__label" data-i18n="home.who.stat2">ocenění</span>
+              </div>
+              <div class="stat">
+                <span class="stat__value">2024</span>
+                <span class="stat__label" data-i18n="home.who.stat3">začátek projektu</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 — Vize -->
+      <section class="section vision" id="vize" aria-labelledby="vision-title">
+        <div class="container">
+          <div class="vision__layout">
+            <div class="vision__text">
+              <div class="section-head">
+                <p class="eyebrow" data-i18n="home.vision.eyebrow">NAŠE VIZE</p>
+                <h2 class="t-h2" id="vision-title">
+                  <span class="t-line" data-i18n="home.vision.title1">Každý krok</span>
+                  <span class="t-line" data-i18n="home.vision.title2">má svá data.</span>
+                </h2>
+                <p class="section-head__body" data-i18n="home.vision.body">Tlak pod chodidlem se dá měřit. Chceme, aby z naměřených hodnot vznikla informace, která běžci něco řekne – v botě, kterou má právě na noze.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="vision__divider" aria-hidden="true"></div>
+
+          <div class="stats stats--4">
+            <div class="stat">
+              <span class="stat__value">Solve for Tomorrow</span>
+              <span class="stat__label" data-i18n="home.vision.proof1">2025–26</span>
+            </div>
+            <div class="stat">
+              <span class="stat__value" data-i18n="home.vision.proof2.value">4. místo celkově</span>
+              <span class="stat__label" data-i18n="home.vision.proof2">národní finále 2026</span>
+            </div>
+            <div class="stat">
+              <span class="stat__value">2×</span>
+              <span class="stat__label" data-i18n="home.vision.proof3">Cena publika a Sport &amp; Tech</span>
+            </div>
+            <div class="stat">
+              <span class="stat__value">Blesk</span>
+              <span class="stat__label" data-i18n="home.vision.proof4">celostátní tisk</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <!-- 03 — Prototyp -->
+      <section class="section proto" id="prototyp" aria-labelledby="proto-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow" data-i18n="home.proto.eyebrow">PROTOTYP</p>
+            <h2 class="t-h2" id="proto-title">
+              <span class="t-line" data-i18n="home.proto.title1">Technologie,</span>
+              <span class="t-line" data-i18n="home.proto.title2">která měří v pohybu.</span>
+            </h2>
+            <p class="section-head__body" data-i18n="home.proto.body">Vyvíjíme SoleSens – vložku, ve které se potkává hardware, firmware a aplikace. Prototyp, který už dnes měří tlak pod chodidlem.</p>
+          </div>
+
+          <div class="proto__layout">
+            <div class="proto__visual">
+              <div class="proto-strip">
+                <figure class="media">
+                  <img
+                    src="assets/images/sketch-800.webp"
+                    srcset="assets/images/sketch-800.webp 800w, assets/images/sketch-1600.webp 1600w"
+                    sizes="(max-width: 767px) 40vw, 28vw"
+                    width="800"
+                    height="334"
+                    loading="lazy"
+                    decoding="async"
+                    alt="První ručně kreslené náčrty vložky SoleSens."
+                    data-i18n-alt="img.sketch.alt"
+                  />
+                </figure>
+                <figure class="media media--plate">
+                  <img
+                    src="assets/images/pcb-1200.webp"
+                    srcset="assets/images/pcb-600.webp 600w, assets/images/pcb-1200.webp 1200w"
+                    sizes="(max-width: 767px) 32vw, 20vw"
+                    width="1195"
+                    height="379"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Prototyp ohebné desky SoleSens s tlakovými senzory."
+                    data-i18n-alt="img.pcb.alt"
+                  />
+                </figure>
+                <figure class="media">
+                  <img
+                    src="assets/images/insole-exploded-560.webp"
+                    srcset="assets/images/insole-exploded-560.webp 560w, assets/images/insole-exploded-1100.webp 1100w"
+                    sizes="(max-width: 767px) 20vw, 12vw"
+                    width="560"
+                    height="305"
+                    loading="lazy"
+                    decoding="async"
+                    alt="Řez vložkou SoleSens s ohebnou deskou a senzory."
+                    data-i18n-alt="img.exploded.alt"
+                  />
+                </figure>
+              </div>
+              <div class="proto-captions">
+                <p data-i18n="home.proto.caption1">Začátek InovaSole</p>
+                <p class="is-current" data-i18n="home.proto.caption2">Současný stav</p>
+              </div>
+            </div>
+
+            <div class="proto__works">
+              <p class="works__label" data-i18n="home.proto.state">CO FUNGUJE TEĎ</p>
+              <div class="works">
+                <div class="works__item">
+                  <span class="works__index">01</span>
+                  <h3 class="works__title" data-i18n="home.proto.item1.title">Flexibilní elektronika</h3>
+                  <p class="works__body" data-i18n="home.proto.item1.body">
+                    FSR matice, IMU a ESP32-C3 na ohebné desce.
+                  </p>
+                </div>
+                <div class="works__item">
+                  <span class="works__index">02</span>
+                  <h3 class="works__title" data-i18n="home.proto.item2.title">Bluetooth LE</h3>
+                  <p class="works__body" data-i18n="home.proto.item2.body">
+                    Vložka a telefon se spojují bez kabelu.
+                  </p>
+                </div>
+                <div class="works__item">
+                  <span class="works__index">03</span>
+                  <h3 class="works__title" data-i18n="home.proto.item3.title">Prototyp aplikace</h3>
+                  <p class="works__body" data-i18n="home.proto.item3.body">
+                    Tlaková mapa, kadence a doba kontaktu.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 — Média a ocenění -->
+      <section class="section press-section" id="media" aria-labelledby="press-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow" data-i18n="home.press.eyebrow">MÉDIA A OCENĚNÍ</p>
+            <h2 class="t-h2" id="press-title" data-i18n="home.press.title">Napsali o nás.</h2>
+          </div>
+
+          <div class="press">
+            <div class="press__lead">
+              <!-- RIGHTS: Blesk photo pending approval -->
+              <figure class="press__media is-rights-pending">
+                <img
+                  src="assets/images/figma/photo-press-blesk.webp"
+                  srcset="assets/images/figma/photo-press-blesk.webp 1x, assets/images/figma/photo-press-blesk@2x.webp 2x"
+                  width="600"
+                  height="317"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Foto: Blesk / Michal Charbulák"
+                  data-i18n-alt="img.press.blesk.alt"
+                />
+              </figure>
+              <p class="press__source" data-i18n="home.press.source">BLESK.CZ — 13. 6. 2026</p>
+              <blockquote class="press__headline" data-i18n="home.press.headline">
+                „Zachráníme kolena! Studenti z Ostravy vymysleli ‚mluvící‘ boty na běh“
+              </blockquote>
+              <p class="press__quote" data-i18n="home.press.quote">
+                „Díky tomu budou moci za běhu upravovat techniku běhu i došlapu…“
+              </p>
+              <p class="press__byline" data-i18n="home.press.byline">
+                — VIKTOR GAJDA PRO BLESK, 13. 6. 2026
+              </p>
+              <p class="press__credit" data-i18n="home.press.credit">
+                Zdroj: Blesk.cz, 13. 6. 2026, autor Michal Charbulák.
+              </p>
+            </div>
+
+            <div class="press__side">
+              <div class="press__awards">
+                <p class="press__award">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M1 6.4 4.4 9.8 11 2.2" />
+                  </svg>
+                  <span data-i18n="home.press.award1">Cena publika — Praha, duben 2026</span>
+                </p>
+                <p class="press__award">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M1 6.4 4.4 9.8 11 2.2" />
+                  </svg>
+                  <span data-i18n="home.press.award2">Cena Sport &amp; Tech — Praha, duben 2026</span>
+                </p>
+              </div>
+              <div class="press__links">
+                <a class="text-link" href="mailto:contact@inovasole.com?subject=Dotaz%20k%20%C4%8Dl%C3%A1nku%20Blesk">
+                  <span data-i18n="home.press.request">Vyžádat plný text</span>
+                  <svg viewBox="0 0 11 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <path d="M1 5h8.5M6 1.5 9.5 5 6 8.5" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer surface-darker">
+      <div class="container site-footer__inner">
+        <div class="site-footer__lead">
+          <h2 class="site-footer__title" data-i18n="footer.title">Pojďme se spojit.</h2>
+          <p class="site-footer__note" data-i18n="footer.note">
+            Máte otázku, nápad nebo jen zvědavost? Napište nám.
+          </p>
+          <a class="site-footer__email" href="mailto:contact@inovasole.com">contact@inovasole.com</a>
+          <p class="site-footer__location" data-i18n="footer.location">Ostrava, Česká republika</p>
+        </div>
+
+        <div class="site-footer__links">
+          <a href="https://www.instagram.com/inovasole" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 11 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path d="M1 5h8.5M6 1.5 9.5 5 6 8.5" />
+            </svg>
+            Instagram
+          </a>
+        </div>
+
+        <a class="bubble" href="#top" aria-label="Nahoru" data-i18n-aria="ui.back.top">
+          <svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 16.5v-14M1.8 7.3 7 2.1l5.2 5.2" />
+          </svg>
+        </a>
+
+        <div class="site-footer__bottom">
+          <p class="site-footer__status" data-i18n="footer.status">SoleSens je prototyp ve vývoji.</p>
+          <p class="site-footer__legal">
+            <img
+              class="site-footer__mark"
+              src="assets/logo/inovasole-mark-orange.svg"
+              alt=""
+              aria-hidden="true"
+              width="22"
+              height="24"
             />
-          </g>
-        </svg>
-      </a>
-    </div>
-    <div class="kont slide11" id="slide1">
-      <p class="p-text2 slidetext1">
-        Vykročte z davu, <br />
-        běhejte pohodlněji a přesněji. <br />
-        Hodinky jsou již minulostí.
-      </p>
-
-      <?xml version="1.0" encoding="utf-8"?>
-      <svg
-        version="1.1"
-        id="Icons"
-        xmlns="http://www.w3.org/2000/svg"
-        xmlns:xlink="http://www.w3.org/1999/xlink"
-        viewBox="0 0 32 32"
-        xml:space="preserve"
-        class="svghodinky"
-      >
-        <style type="text/css">
-          .st0 {
-            fill: none;
-            stroke: #ffffff;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-miterlimit: 10;
-          }
-        </style>
-        <path
-          class="st0"
-          d="M21,25H11c-2.2,0-4-1.8-4-4V11c0-2.2,1.8-4,4-4h10c2.2,0,4,1.8,4,4v10C25,23.2,23.2,25,21,25z"
-        />
-        <path
-          class="st0"
-          d="M23,7H9l0.7-4.3c0.2-1,1-1.7,2-1.7h8.6c1,0,1.8,0.7,2,1.7L23,7z"
-        />
-        <path
-          class="st0"
-          d="M20.3,31h-8.6c-1,0-1.8-0.7-2-1.7L9,25h14l-0.7,4.3C22.1,30.3,21.3,31,20.3,31z"
-        />
-        <polyline class="st0" points="11,19 14,19 17,12 19,16 21,16 " />
-      </svg>
-    </div>
-
-    <div class="kont lefts">
-      <div class="textslide">
-        <p class="p-text2">
-          Špatnou technikou běhu často vznikají <span class="zvyrazneni">zranění a potíže</span> při běhu.
-          Odhalte pomocí naší vložky příčinu a zakročte ještě předtím, než bude
-          <span class="zvyrazneni">příliš pozdě</span>.
-        </p>
-      </div>
-
-      <div class="celastrana">
-        <h2 class="nadpis-strana3">Časté problémy</h2>
-
-        <div class="radekbox">
-          <div class="problembox">
-            <h3>Došlap na patu před těžištěm</h3>
-            <p class="problemtext">
-              Noha dopadá daleko před tělo, což funguje jako brzda a přenáší
-              otřesy přímo do kolen a kyčlí.
-            </p>
-                 <div class="bar">
-              <div class="progress"></div>
-            </div>
-            <p class="problemtext">
-              <i class="popisek">
-                problém až 70% běžců.
-              </i>
-          </div>
-
-          <div class="problembox">
-            <h3>Příliš dlouhý krok</h3>
-            <p class="problemtext">
-              Považován za jednu z nejčastějších a nejzávažnějších chyb při
-              běhu, protože zásadním způsobem narušuje biomechaniku pohybu.
-            </p>
-             <div class="bar">
-              <div class="progress2"></div>
-            </div>
-            <p class="problemtext">
-              <i class="popisek">
-                problém až 80% běžců.
-              </i>
-          </div>
+            <span data-i18n="footer.legal">© 2026 InovaSole. Všechna práva vyhrazena.</span>
+          </p>
         </div>
-
-            <div class="radekbox">
-          <div class="problembox">
-            <h3>Nízká kadence</h3>
-            <p class="problemtext">
-              Malý počet kroků za minutu (ideál je kolem 170–180) vede k delšímu
-              kontaktu s podložkou a větším otřesům.
-            </p>
-                <div class="bar">
-              <div class="progress2"></div>
-            </div>
-            <p class="problemtext">
-              <i class="popisek">
-                problém až 80% běžců, průměrný hobby běžec se často pohybuje v rozmezí 150–165 kroků za minutu.
-              </i>
-          </div>
-
-              <div class="problembox">
-            <h3>Nevyvážený došlap</h3>
-            <p class="problemtext">
-          <strong class="zvyrazneni">Dopad na patu:</strong>
-            Tento styl funguje jako brzda, která vysílá škodlivé nárazy přímo do vašich kolen a kyčlí. <br>
-                 <div class="bar">
-              <div class="progress3"></div>
-            </div>
-            <p class="problemtext">
-              <i class="popisek">
-                Dominance paty, tento styl používá 89 % až 95 % rekreačních běžců.
-              </i>
-            <br>
-
-          <strong class="zvyrazneni">Dopad na špičku:</strong>
-            Extrémně přetěžuje lýtka a Achillovky, což často vede k zánětům nebo únavovým zlomeninám nártu.
-            </p>
-                <div class="bar">
-              <div class="progress4"></div>
-            </div>
-            <p class="problemtext">
-              <i class="popisek">
-                Dominance špičky, tento styl je v populaci vzácný, přirozeně ho běhá jen 1 % až 2 % lidí.
-              </i>
-            <br>
-          </div>
-        </div>
-    </div>
-
-    <div class="kont">
-      <p class="p-text2">
-        Udělejte krok kupředu a zjistěte více o <span class="zvyrazneni">budoucnosti běhu</span>.
-      </p>
-    </div>
-
-    <div class="kont">
-      <h1 class="nadpis-strana4">Jak to všechno začalo?</h1>
-
-      <div class="vlozkabox-obr">
-        <img
-          src="nakres.jpg"
-          alt=""
-          class="nacrt"
-        />
-      </div>
-
-      <div>
-        <p class="p-text2" style="margin-top: 40px; font-size: 22px">
-          Naše cesta začala jednoduchým pozorováním: běžci často trpí zraněními
-          způsobenými špatnou technikou. Chtěli jsme vytvořit něco, co by jim
-          pomohlo zlepšit jejich běh a zároveň předešlo zraněním. Zde jsou první
-          náčrty a myšlenky, které nás vedly k vývoji SoleSens.
-        </p>
-      </div>
-    </div>
-
-    <div class="kont" id="sekce-produkt">
-      <h1 class="nadpis-strana4">A kde jsme teď?</h1>
-
-      <div class="vlozkabox-obr2">
-        <img
-          src="pcb prototyp.png"
-          alt=""
-          class="pcb"
-        />
-      </div>
-
-      <p class="p-text2" style="margin-top: 40px; font-size: 22px">
-        Dnes máme kompletně vyvinuté funkční prototypy a aplikaci, které jsou
-        připravené k testování a dalšímu vývoji. Vývoj není jen o technologiích
-        a navrhování PCB desek, ale také o vnějšímu materiálu, který je klíčový
-        pro pohodlí a funkčnost vložky.
-      </p>
-
-      <div style="flex-direction: row; display: flex; gap: 20px; flex-wrap: wrap;">
-              <details>
-        <summary>Klikni pro zobrazení podrobností</summary>
-          <p>Ještě vše připravujeme</p>
-      </details>
-
-      <details>
-        <summary>Klikni pro zobrazení aplikace</summary>
-       <div class="product-container">
-  <p class="p-text2" style="margin-top: 40px; font-size: 22px; line-height: 1.3; text-align: justify;">
-    Naše aplikace nabízí širokou škálu funkcí, které pomáhají běžcům efektivně zlepšovat techniku i celkový výkon.
-  </p>
-
-  <ul class="layers-list">
-    <li>
-      <strong>Live obrazovka</strong>
-      Zobrazuje klíčové metriky v reálném čase přímo během běhu – od kadence a délky kroku až po přesný došlap. Také dostáváte doporučení pro zlepšení techniky během běhu.
-    </li>
-    <li>
-      <strong>Analýza po běhu</strong>
-      Podrobné statistiky, které vám pomohou do hloubky pochopit vaši techniku a identifikovat oblasti pro další zlepšení.
-    </li>
-    <li>
-      <strong>Zpětná Heatmapa</strong>
-      Jedna z našich nejlepších funkcí. Umožňuje sledovat live heatmapu zpětně, na jejichž základě získáte personalizovaná doporučení. Pro pokročilé běžce toto může sloužit jako cenný nástroj pro analýzu a zlepšení techniky.
-    </li>
-  </ul>
-</div>
-      </details>
-      </div>
-
-</div>
-    </div>
-
-    <div class="kont">
-      <h2 class="nadpis-strana4">Vnější zpracování vložky</h2>
-
-      <div class="vlozkabox-obr2">
-        <img
-          src="vrstvy.png"
-          alt=""
-          class="pcb"
-        />
-      </div>
-<div class="product-container">
-  <p class="p-intro">
-    Vnějším materiálem se zabýváme již od začátku vývoje, protože je klíčový pro pohodlí a funkčnost vložky. Naše vložka je navržena s několika vrstvami, které spolupracují na zajištění optimálního komfortu a výkonu.
-  </p>
-  
-
-
-  <p class="p-summary">
-    Tento komplexní přístup nám umožňuje vytvořit vložku, která nejenže poskytuje cenné informace o běhu, ale také zajišťuje pohodlí a podporu pro běžce.
-  </p>
-</div>
-      <details>
-        <summary>Klikni pro zobrazení podrobností</summary>
-        <p>  <ul class="layers-list">
-    <li><strong>1. vrstva (Leather-Tec):</strong> Vhodná pro kontakt s kůží, skvěle odvádí pot.</li>
-    <li><strong>2. vrstva (PORON):</strong> Polstrování a podpora. Materiál je odolný a neztrácí vlastnosti ani po letech.</li>
-    <li><strong>3. vrstva (PET fólie):</strong> Chrání elektroniku před vlhkostí a rozkládá tlak na FSR matici.</li>
-    <li><strong>4. vrstva (Flexibilní PCB):</strong> Obsahuje veškeré elektronické komponenty a senzory.</li>
-    <li><strong>5. vrstva (Karbon):</strong> Zajišťuje odolnost a maximální návratnost energie.</li>
-  </ul></p>
-      </details>
-    </div>
-
-    </article>
-
-    <footer>
-      <div class="ohraniceni">
-      <p>
-        <strong>Adresa: </strong> Ostrava, Česká republika <br>
-        <strong>Kontakt: </strong> <a href="mailto:contact@inovasole.com" style="text-decoration: none; color: inherit;">contact@inovasole.com</a> <br>
-      </p>
-       <div style="margin-top: 20px; font-size: 0.9em; opacity: 0.7;">
-        <p>©2026 InovaSole. Všechna práva vyhrazena.  <a href="#" style="color: inherit;">↑</a></p>
-    </div>
       </div>
     </footer>
-
-    
   </body>
 </html>

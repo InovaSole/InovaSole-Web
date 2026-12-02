@@ -1,0 +1,10 @@
+# GitHub Pages (Jekyll) configuration.
+# Keep non-public material out of the published site even if .nojekyll is added later.
+exclude:
+  - _archive
+  - hardware
+  - assets/models/source
+  - assets/models/tools
+  - node_modules
+  - README.md
+  - AGENTS.md
