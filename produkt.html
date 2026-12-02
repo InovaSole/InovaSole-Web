@@ -119,11 +119,7 @@
             </div>
 
             <div class="proto-hero__aside">
-              <p class="proto-hero__intro t-lead" data-i18n="proto.lead">
-                Prototyp chytré vložky, který mění každý krok na data, se kterými se dá pracovat.
-                Dost tenký na to, aby o něm člověk nevěděl. Dost přesný na to, aby se na něj dalo
-                spolehnout.
-              </p>
+              <p class="proto-hero__intro t-lead" data-i18n="proto.lead">Prototyp chytré vložky, který z tlaku pod chodidlem dělá data o kroku. Ohebná elektronika, Bluetooth LE a aplikace, která z naměřených hodnot sestaví tlakovou mapu.</p>
 
               <figure class="proto-hero__visual">
                 <img
@@ -172,28 +168,22 @@
       <!-- Three layers -->
       <section class="how surface-light" id="jak-to-funguje" aria-labelledby="how-title">
         <div class="container">
-          <h2 class="t-h2-page" id="how-title" data-i18n="proto.how.title">Tři vrstvy.</h2>
+          <h2 class="t-h2-page" id="how-title" data-i18n="proto.how.title">Tři kroky.</h2>
           <div class="steps">
             <article class="step">
               <span class="step__num">01</span>
               <h3 class="step__title" data-i18n="proto.step1.title">Snímat</h3>
-              <p class="step__body" data-i18n="proto.step1.body">
-                128 FSR bodů v návrhu čte tlak pod chodidlem mnohokrát za sekundu.
-              </p>
+              <p class="step__body" data-i18n="proto.step1.body">Tlak pod chodidlem snímá FSR matice. V návrhu desky má 128 adresovatelných míst.</p>
             </article>
             <article class="step">
               <span class="step__num">02</span>
               <h3 class="step__title" data-i18n="proto.step2.title">Přenést</h3>
-              <p class="step__body" data-i18n="proto.step2.body">
-                Ohebná deska a BLE rádio posílají proud dat do telefonu — bez kabelu, bez přijímače.
-              </p>
+              <p class="step__body" data-i18n="proto.step2.body">Ohebná deska posílá data přes Bluetooth LE do telefonu. Bez kabelu a bez přijímače.</p>
             </article>
             <article class="step">
               <span class="step__num">03</span>
               <h3 class="step__title" data-i18n="proto.step3.title">Pochopit</h3>
-              <p class="step__body" data-i18n="proto.step3.body">
-                Aplikace mění tlakové mapy na kadenci, typ došlapu a zatížení krok za krokem.
-              </p>
+              <p class="step__body" data-i18n="proto.step3.body">Aplikace z tlakových map počítá kadenci, dobu kontaktu a typ došlapu.</p>
             </article>
           </div>
         </div>
@@ -228,23 +218,19 @@
                 <span class="feature-row__index" aria-hidden="true">01</span>
                 <h2 class="feature-row__title" data-i18n="proto.feature1.title">Mapování tlaku</h2>
               </div>
-              <p class="feature-row__body" data-i18n="proto.feature1.body">
-                Přesně vidíte, kde se chodidlo opírá — pata, střed, špička — a jak se to mění s únavou.
-              </p>
+              <p class="feature-row__body" data-i18n="proto.feature1.body">Tlaková mapa ukáže, kde se chodidlo opírá – pata, střed, špička – a jak se to během běhu mění.</p>
             </article>
             <article class="feature-row">
               <div class="feature-row__head">
                 <span class="feature-row__index" aria-hidden="true">02</span>
                 <h2 class="feature-row__title" data-i18n="proto.feature2.title">Zpětná vazba</h2>
               </div>
-              <p class="feature-row__body" data-i18n="proto.feature2.body">
-                Živá data během běhu, srozumitelné shrnutí po něm. Žádné hledání v tabulkách.
-              </p>
+              <p class="feature-row__body" data-i18n="proto.feature2.body">Data během běhu a srozumitelné shrnutí po něm. To podstatné na první pohled.</p>
             </article>
             <article class="feature-row">
               <div class="feature-row__head">
                 <span class="feature-row__index" aria-hidden="true">03</span>
-                <h2 class="feature-row__title" data-i18n="proto.feature3.title">Navržená tak, aby zmizela.</h2>
+                <h2 class="feature-row__title" data-i18n="proto.feature3.title">Konstrukce, která se ohne.</h2>
               </div>
               <p class="feature-row__body" data-i18n="proto.feature3.body">
                 Žádná tuhá deska pod chodidlem. Elektronika se ohýbá s botou, ne proti ní.
@@ -262,10 +248,7 @@
             <h2 class="t-h2" id="fsr-title" data-i18n="proto.fsr.title">
               Jak vložka cítí tlak.
             </h2>
-            <p class="t-body" data-i18n="proto.fsr.intro">
-              Tlak pod chodidlem není jedno číslo. Je to plocha, která se během kroku mění. Abychom ji
-              zachytili, potřebujeme matici senzorů, multiplexer, převod na číslo a cestu do telefonu.
-            </p>
+            <p class="t-body" data-i18n="proto.fsr.intro">Tlak pod chodidlem není jedno číslo. Je to plocha, která se během kroku mění. Abychom ji zachytili, musí data projít od matice senzorů přes multiplexer a převodník až do telefonu.</p>
           </div>
 
           <div class="legend" data-reveal>
@@ -279,16 +262,12 @@
             <div class="legend__item">
               <span class="legend__value">24 + 2</span>
               <span class="legend__term" data-i18n="proto.fsr.legend2.term">VODIČŮ DO FÓLIE</span>
-              <p class="legend__desc" data-i18n="proto.fsr.legend2.desc">
-                16 řádků a 8 sloupců jako signál, dva vodiče zem. Konektor má 26 pinů.
-              </p>
+              <p class="legend__desc" data-i18n="proto.fsr.legend2.desc">16 řádků a 8 sloupců jako signál, dva zemnicí vodiče. Konektor má 26 pinů.</p>
             </div>
             <div class="legend__item">
               <span class="legend__value">5</span>
               <span class="legend__term" data-i18n="proto.fsr.legend3.term">TLAKOVÝCH ZÓN DNES</span>
-              <p class="legend__desc" data-i18n="proto.fsr.legend3.desc">
-                Tolik hodnot dnes prochází datovou cestou do aplikace. Ne 128.
-              </p>
+              <p class="legend__desc" data-i18n="proto.fsr.legend3.desc">Tolik hodnot dnes prochází datovou cestou do aplikace. Matice v návrhu má 128 míst.</p>
             </div>
           </div>
 
@@ -336,9 +315,7 @@
                 <li><span class="zone-list__code">E</span><span data-i18n="proto.fsr.zone.e">PATA</span></li>
               </ol>
             </div>
-            <p class="fsr-figure__caption" data-i18n="proto.fsr.zones.note">
-              Těchto pět míst dnes vstupuje do datové cesty. Matice v návrhu desky má míst 128.
-            </p>
+            <p class="fsr-figure__caption" data-i18n="proto.fsr.zones.note">Těchto pět míst dnes vstupuje do datové cesty. Matice v návrhu desky má 128 míst.</p>
           </div>
 
           <div class="chain" data-reveal>
@@ -379,10 +356,7 @@
               <span class="chain__index">05</span>
               <p class="chain__title" data-i18n="proto.chain5.title">Firmware</p>
               <p class="chain__meta" data-i18n="proto.chain5.meta">RAW → pakety</p>
-              <p class="chain__body" data-i18n="proto.chain5.body">
-                Firmware vybírá řádek, čte sloupec a skládá data. Pro plnou matici není v dostupných
-                repozitářích.
-              </p>
+              <p class="chain__body" data-i18n="proto.chain5.body">Vybere řádek, přečte sloupec a složí data. Celou matici zatím nezpracovává.</p>
             </div>
             <div class="chain__node">
               <span class="chain__index">06</span>
@@ -411,9 +385,7 @@
                 <strong>Jeden řádek × jeden sloupec.</strong> Elektronika vždy spojí jedno místo,
                 přečte napětí a přepne dál.
               </p>
-              <p data-i18n="proto.fsr.scan.legend2">
-                Celá matice se tak přečte jako 128 sekvenčních měření. Mezi nimi vzniká mapa kroku.
-              </p>
+              <p data-i18n="proto.fsr.scan.legend2">Celá matice se tak přečte jako 128 sekvenčních měření. Z těch pak vzniká mapa kroku.</p>
               <p class="scan__count">128 <small data-i18n="proto.fsr.scan.count">přepnutí na snímek</small></p>
             </div>
           </div>
@@ -421,7 +393,7 @@
           <div class="detail-grid">
             <article class="detail">
               <div class="detail__head">
-                <p class="detail__index">01 · FSR</p>
+                <p class="detail__index" data-i18n="proto.fsr.sensor.index">01 · FSR</p>
                 <h3 data-i18n="proto.fsr.sensor.title">Odpor, který klesá s tlakem</h3>
               </div>
               <div class="detail__body">
@@ -439,7 +411,7 @@
 
             <article class="detail">
               <div class="detail__head">
-                <p class="detail__index">02 · MATICE</p>
+                <p class="detail__index" data-i18n="proto.fsr.matrix.index">02 · MATICE</p>
                 <h3 data-i18n="proto.fsr.matrix.title">Z bodů vzniká mapa</h3>
               </div>
               <div class="detail__body">
@@ -460,14 +432,11 @@
 
             <article class="detail">
               <div class="detail__head">
-                <p class="detail__index">03 · SKENOVÁNÍ</p>
+                <p class="detail__index" data-i18n="proto.fsr.scan.index">03 · SKENOVÁNÍ</p>
                 <h3 data-i18n="proto.fsr.scan.title">Jak se čte celá plocha</h3>
               </div>
               <div class="detail__body">
-                <p data-i18n="proto.fsr.scan.body">
-                  Matice se nečte naráz. Řádky budí multiplexer 74HC4051 a expandér MCP23017,
-                  sloupce přes druhý multiplexer ústí do jednoho analogového vstupu.
-                </p>
+                <p data-i18n="proto.fsr.scan.body">Matice se nečte naráz. Osm řádků budí přímo expandér MCP23017, zbylých osm multiplexer 74HC4051. Sloupce přes druhý multiplexer ústí do jednoho analogového vstupu.</p>
                 <p data-i18n="proto.fsr.scan.body2">
                   Jeden snímek matice proto není 128 paralelních měření. Je to jeden ADC, který se
                   128krát přepne. Z mnoha snímků pak vzniká průběh kroku.
@@ -482,7 +451,7 @@
 
             <article class="detail">
               <div class="detail__head">
-                <p class="detail__index">04 · FIRMWARE</p>
+                <p class="detail__index" data-i18n="proto.fsr.fw.index">04 · FIRMWARE</p>
                 <h3 data-i18n="proto.fsr.fw.title">Z měření jsou data</h3>
               </div>
               <div class="detail__body">
@@ -494,18 +463,14 @@
                   Kalibrace je podstatná: stejný tlak má na každém místě fólie jinou odezvu. Bez ní
                   by mapa vypadala přesvědčivě a byla by špatná.
                 </p>
-                <p data-i18n="proto.fsr.fw.body3">
-                  Firmware pro celou matici není v dostupných repozitářích. Datová cesta prototypu
-                  dnes pracuje s pěti tlakovými zónami – palec, dvě místa v přednoží, vnější hrana a
-                  pata.
-                </p>
+                <p data-i18n="proto.fsr.fw.body3">Firmware zatím celou matici nezpracovává. Datová cesta prototypu dnes pracuje s pěti tlakovými zónami – palec, dvě místa v přednoží, vnější hrana a pata.</p>
               </div>
             </article>
 
             <article class="detail">
               <div class="detail__head">
-                <p class="detail__index">05 · PŘENOS</p>
-                <h3 data-i18n="proto.fsr.link.title">Z dat obraz</h3>
+                <p class="detail__index" data-i18n="proto.fsr.link.index">05 · PŘENOS</p>
+                <h3 data-i18n="proto.fsr.link.title">Z dat je obraz</h3>
               </div>
               <div class="detail__body">
                 <p data-i18n="proto.fsr.link.body">
@@ -522,18 +487,12 @@
 
           <div class="callout" data-reveal>
             <p class="callout__title" data-i18n="proto.fsr.open.title">CO ZATÍM NEVÍME</p>
-            <p data-i18n="proto.fsr.open.body">
-              Vzorkovací frekvence matice, kalibrace v jednotkách tlaku, velikost paketů ani výdrž
-              baterie nejsou změřené. Nepíšeme je, dokud je mít budeme.
-            </p>
+            <p data-i18n="proto.fsr.open.body">Vzorkovací frekvence matice, kalibrace v jednotkách tlaku, velikost paketů ani výdrž baterie zatím nejsou změřené. Zveřejníme je, až je budeme mít.</p>
           </div>
 
           <div class="callout" data-reveal>
             <p class="callout__title" data-i18n="proto.fsr.meaning.title">CO TO ZNAMENÁ PRO VÁS</p>
-            <p data-i18n="proto.fsr.meaning.body">
-              Když vidíte, kde se noha opírá a jak se tlak během kroku přesouvá, máte s čím pracovat.
-              Ne podle pocitu, ale podle vlastního měření.
-            </p>
+            <p data-i18n="proto.fsr.meaning.body">Když vidíte, kde se noha opírá a jak se tlak během kroku přesouvá, můžete s tím pracovat. Ne podle pocitu, ale podle vlastního měření.</p>
           </div>
         </div>
       </section>

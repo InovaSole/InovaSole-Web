@@ -36,7 +36,6 @@ const EN_TEXT = {
   "footer.status": "SoleSens is a prototype in development.",
   "footer.legal": "© 2026 InovaSole. All rights reserved.",
 
-  "btn.contact": "Talk to the team",
 
   /* Home */
   "home.hero.eyebrow": "PROTOTYPE IN DEVELOPMENT — OSTRAVA",
@@ -45,25 +44,24 @@ const EN_TEXT = {
     "A smart running insole that measures pressure under your foot and shows how you actually run.",
   "home.hero.more": "Learn more",
   "home.hero.cta": "View the prototype",
-  "home.hero.ctaMobile": "CONTACT — LET’S CONNECT",
+  "home.hero.ctaMobile": "CONTACT — WRITE TO US",
   "home.hero.scroll": "SCROLL",
 
   "hero.insole.alt":
     "The SoleSens smart running insole — a prototype with a flexible board and a matrix of pressure sensors.",
 
   "home.who.eyebrow": "WHO WE ARE",
-  "home.who.title1": "Ideas don’t build themselves.",
-  "home.who.title2a": "We make them",
-  "home.who.title2b": "happen.",
-  "home.who.body": "We are a team of young people turning ambitious ideas into real technology — through engineering, creativity and perseverance.",
+  "home.who.title1": "We’re building an insole",
+  "home.who.title2a": "that",
+  "home.who.title2b": "measures.",
+  "home.who.body": "We are four students from Ostrava. We design flexible electronics, write firmware and build the app that turns readings into information you can use.",
   "home.who.stat1": "team members",
   "home.who.stat2": "awards won",
   "home.who.stat3": "project start",
   "home.vision.eyebrow": "ABOUT OUR VISION",
-  "home.vision.title1": "Think beyond",
-  "home.vision.title2": "what exists.",
-  "home.vision.body":
-    "We question the obvious approach and look for another one. Not because it looks clever, but because some problems need a different answer.",
+  "home.vision.title1": "Every step",
+  "home.vision.title2": "has its data.",
+  "home.vision.body": "Pressure under the foot can be measured. We want the readings to become information that means something to a runner — in the shoe they are wearing right now.",
   "home.vision.proof1": "2025–26",
   "home.vision.proof2": "national final 2026",
   "home.vision.proof2.value": "4th overall",
@@ -72,9 +70,8 @@ const EN_TEXT = {
 
   "home.proto.eyebrow": "PROTOTYPE",
   "home.proto.title1": "Technology that",
-  "home.proto.title2": "moves with you.",
-  "home.proto.body":
-    "We are building SoleSens — an insole that joins hardware, software and data. Not a concept on paper, but a prototype that measures.",
+  "home.proto.title2": "that measures in motion.",
+  "home.proto.body": "We are building SoleSens — an insole where hardware, firmware and the app meet. A prototype that already measures pressure under the foot.",
   "home.proto.state": "WHAT WORKS NOW",
   "home.proto.item1.title": "Flexible electronics",
   "home.proto.item1.body": "FSR matrix, IMU and ESP32-C3 on a flexible board.",
@@ -102,8 +99,8 @@ const EN_TEXT = {
   "about.chapter": "ABOUT US",
   "about.title1": "WHO",
   "about.title2": "WE ARE.",
-  "about.lead": "Four students from Ostrava. One stubborn idea: put real sensing inside a running shoe — without the wearer noticing.",
-  "about.sub": "We started over a weekend. Today we build flexible electronics, firmware and the app around them.",
+  "about.lead": "Four students from Ostrava. One idea we could not let go: measure pressure under the foot inside a running shoe.",
+  "about.sub": "We started at a Samsung student workshop. Today we design flex boards, write firmware and build the app.",
   "about.result.label": "OVERALL — SFT 2026",
   "about.result.detail": "Sport & Technology Award · Public Award · Prague, April 2026",
   "about.story.chapter": "THE STORY",
@@ -121,54 +118,46 @@ const EN_TEXT = {
   "about.timeline3.body": "4th overall. Public Award. Sport & Tech Award.",
   "about.timeline4.date": "today",
   "about.timeline4.title": "Still building.",
-  "about.timeline4.body":
-    "128 addressable points in the board design, five pressure zones in the data, BLE and an app. The next revision is on the bench.",
+  "about.timeline4.body": "The board design has 128 addressable points, the data has five pressure zones. Plus BLE and the app. The next revision is on the bench.",
   "about.sketch.caption": "FIRST SKETCHES — FSR MATRIX",
-  "about.quote.text": "“Ideas don’t build themselves. We make them happen.”",
+  "about.quote.text": "“We don’t want to guess how we run. We want to see it.”",
   "about.quote.attr": "— INOVASOLE TEAM",
-  "about.mission.eyebrow": "OUR MISSION",
-  "about.mission.title": "Our mission",
-  "about.mission.lead":
-    "We want every runner to see what is actually happening under their foot. Not estimates, but their own measured data — clearly and in time.",
-  "about.mission.body":
-    "That is why we build the hardware, the firmware and the app as one piece. Change one, and the others have to hold.",
+  "about.mission.title": "Why we do it",
+  "about.mission.lead": "We want every runner to see what happens under their foot — from their own measurement, not from an estimate.",
+  "about.mission.body": "That is why we build the hardware, the firmware and the app as one piece. When the board changes, the firmware and the app have to move with it.",
   "about.mission.p1": "Measure, don’t guess.",
   "about.mission.p2": "Explain, don’t flood.",
   "about.mission.p3": "Wear it, don’t manage it.",
 
   /* Prototype */
   "proto.chapter": "THE PROTOTYPE",
-  "proto.lead": "A smart-insole prototype that turns every step into data you can work with. Thin enough that you don’t notice it. Accurate enough that you can rely on it.",
+  "proto.lead": "A smart-insole prototype that turns pressure under the foot into data about the step. Flexible electronics, Bluetooth LE and an app that builds a pressure map from the readings.",
   "proto.spec1": "POINTS IN THE BOARD DESIGN",
   "proto.spec2": "PRESSURE ZONES IN THE DATA",
   "proto.spec3": "SENSOR MATRIX",
   "proto.spec4": "WIRELESS LINK",
-  "proto.how.title": "Three layers.",
+  "proto.how.title": "Three steps.",
   "proto.step1.title": "Sense",
-  "proto.step1.body": "128 FSR points in the design read the pressure under the foot, many times a second.",
+  "proto.step1.body": "An FSR matrix senses pressure under the foot. In the board design it has 128 addressable points.",
   "proto.step2.title": "Send",
-  "proto.step2.body": "A flexible board and BLE radio send the data stream to the phone — no cable, no receiver.",
+  "proto.step2.body": "A flexible board sends the data to the phone over Bluetooth LE. No cable, no receiver.",
   "proto.step3.title": "Understand",
-  "proto.step3.body": "The app turns pressure maps into cadence, footfall type and load, step by step.",
+  "proto.step3.body": "The app turns pressure maps into cadence, contact time and strike type.",
   "proto.fsr.eyebrow": "INSIDE THE INSOLE",
   "proto.fsr.title": "How the insole feels pressure.",
-  "proto.fsr.intro":
-    "Pressure under the foot is not a single number. It is an area that changes through the step. To capture it we need a sensor matrix, a multiplexer, a conversion to numbers and a path to the phone.",
+  "proto.fsr.intro": "Pressure under the foot is not a single number. It is an area that changes through the step. To capture it, the data has to travel from the sensor matrix through a multiplexer and a converter all the way to the phone.",
   "proto.fsr.legend1.term": "MEASUREMENT POINTS",
   "proto.fsr.legend1.desc":
     "Addressable intersections of the 16 × 8 matrix in the board design.",
   "proto.fsr.legend2.term": "WIRES INTO THE FILM",
-  "proto.fsr.legend2.desc":
-    "16 rows and 8 columns as signal, two ground wires. The connector has 26 pins.",
+  "proto.fsr.legend2.desc": "16 rows and 8 columns as signal, two ground wires. The connector has 26 pins.",
   "proto.fsr.legend3.term": "PRESSURE ZONES TODAY",
-  "proto.fsr.legend3.desc":
-    "That many values travel through the data path to the app today. Not 128.",
+  "proto.fsr.legend3.desc": "That many values travel through the data path to the app today. The matrix in the design has 128 points.",
   "proto.fsr.svg.title": "Diagram of the five pressure zones in the insole",
   "proto.fsr.svg.desc": "Outline of an insole with five marked points: big toe, two forefoot spots, outer edge and heel.",
   "proto.fsr.zones.title": "FIVE ZONES IN THE DATA",
   "proto.fsr.zones.caption": "Big toe, two forefoot spots, outer edge, heel",
-  "proto.fsr.zones.note":
-    "These five positions enter the data path today. The matrix in the board design has 128.",
+  "proto.fsr.zones.note": "These five positions enter the data path today. The matrix in the board design has 128 of them.",
   "proto.fsr.zone.a": "BIG TOE",
   "proto.fsr.zone.b": "FOREFOOT",
   "proto.fsr.zone.c": "FOREFOOT",
@@ -192,8 +181,7 @@ const EN_TEXT = {
     "One converter switches 128 times. It is not 128 parallel measurements.",
   "proto.chain5.title": "Firmware",
   "proto.chain5.meta": "RAW → packets",
-  "proto.chain5.body":
-    "The firmware selects a row, reads a column and assembles the data. Firmware for the full matrix is not in the available repositories.",
+  "proto.chain5.body": "It selects a row, reads a column and assembles the data. The full matrix is not processed yet.",
   "proto.chain6.title": "App",
   "proto.chain6.meta": "BLE → pressure map",
   "proto.chain6.body":
@@ -202,8 +190,7 @@ const EN_TEXT = {
     "A grid of 8 columns and 16 rows. One highlighted row and column meet at a single measuring point.",
   "proto.fsr.scan.legend1":
     "<strong>One row × one column.</strong> The electronics connect one position, read the voltage and switch on.",
-  "proto.fsr.scan.legend2":
-    "The whole matrix is read as 128 sequential measurements. Together they form the map of a step.",
+  "proto.fsr.scan.legend2": "The whole matrix is read as 128 sequential measurements. Together they form the map of a step.",
   "proto.fsr.scan.count": "switches per frame",
   "proto.fsr.scan.cols": "8 COLUMNS",
   "proto.fsr.scan.rows": "16 ROWS",
@@ -219,9 +206,13 @@ const EN_TEXT = {
     "24 signal wires and two ground wires run into the film on a 26-pin connector. Point density decides how finely the map separates heel, midfoot and toes.",
   "proto.fsr.matrix.body3":
     "128 is how many positions the electronics can address. It does not mean that many sensors are physically in the insole today — that is an open question we are working on.",
+  "proto.fsr.sensor.index": "01 · FSR",
+  "proto.fsr.matrix.index": "02 · MATRIX",
+  "proto.fsr.scan.index": "03 · SCANNING",
+  "proto.fsr.fw.index": "04 · FIRMWARE",
+  "proto.fsr.link.index": "05 · TRANSFER",
   "proto.fsr.scan.title": "Reading the whole area",
-  "proto.fsr.scan.body":
-    "The matrix is not read all at once. Rows are driven by a 74HC4051 multiplexer and an MCP23017 expander; columns run through the second multiplexer into a single analogue input.",
+  "proto.fsr.scan.body": "The matrix is not read all at once. Eight rows are driven directly by the MCP23017 expander, the other eight through a 74HC4051 multiplexer. The columns run through a second multiplexer into a single analogue input.",
   "proto.fsr.scan.body2":
     "One frame is therefore not 128 parallel measurements. It is one ADC switching 128 times. Many frames together produce the step.",
   "proto.fsr.scan.body3":
@@ -231,19 +222,16 @@ const EN_TEXT = {
     "The firmware selects a row, connects a column and reads the voltage. It assembles raw values into packets. This is where voltage becomes pressure.",
   "proto.fsr.fw.body2":
     "Calibration matters: the same load produces a different response at every point of the film. Without it the map would look convincing and be wrong.",
-  "proto.fsr.fw.body3":
-    "The firmware for the full matrix is not in the available repositories. The prototype’s data path currently works with five pressure zones — big toe, two forefoot spots, outer edge and heel.",
-  "proto.fsr.link.title": "From data to a picture",
+  "proto.fsr.fw.body3": "The firmware does not process the full matrix yet. The prototype’s data path currently works with five pressure zones — big toe, two forefoot spots, outer edge and heel.",
+  "proto.fsr.link.title": "Data turns into a picture",
   "proto.fsr.link.body":
     "Data leaves the board over Bluetooth LE. On the app side, a BLE client receives and stores the values.",
   "proto.fsr.link.body2":
     "The app turns them into a foot pressure map and computes cadence, contact time and strike type. The result is a picture of the step, not a table of numbers.",
   "proto.fsr.open.title": "WHAT WE DO NOT KNOW YET",
-  "proto.fsr.open.body":
-    "Frame rate, calibration in pressure units, packet size and battery life have not been measured. We do not publish them until we have them.",
+  "proto.fsr.open.body": "Frame rate, calibration in pressure units, packet size and battery life have not been measured yet. We will publish them when we have them.",
   "proto.fsr.meaning.title": "WHAT IT MEANS FOR YOU",
-  "proto.fsr.meaning.body":
-    "When you can see where the foot loads and how that changes during the step, you have something to work with. Not a feeling — your own measurement.",
+  "proto.fsr.meaning.body": "When you can see where the foot loads and how pressure shifts through the step, you can work with it. Not by feel — by your own measurement.",
 
   /* Rebuild copy */
   "about.result2.label": "AWARDS",
@@ -253,16 +241,16 @@ const EN_TEXT = {
   "proto.pcb.label": "PROTOTYPE 01",
   "proto.features.aria": "Prototype features",
   "proto.feature1.title": "Pressure mapping",
-  "proto.feature1.body": "See exactly where the foot loads — heel, midfoot, toe — and how it shifts with fatigue.",
+  "proto.feature1.body": "The pressure map shows where the foot loads — heel, midfoot, toe — and how that changes during a run.",
   "proto.feature2.title": "Feedback",
-  "proto.feature2.body": "Live data during the run, a clear summary after. No digging through tables.",
-  "proto.feature3.title": "Built to disappear.",
+  "proto.feature2.body": "Data during the run and a clear summary after it. What matters, at a glance.",
+  "proto.feature3.title": "A build that flexes.",
   "proto.feature3.body": "No rigid board under the foot. The electronics bend with the shoe, not against it.",
 
   /* Team */
   "team.chapter": "THE TEAM",
-  "team.title1": "FOUR HEADS.",
-  "team.title2": "ONE MISSION.",
+  "team.title1": "PEOPLE BEHIND",
+  "team.title2": "THE INSOLE.",
   "team.lead":
     "Four students, four disciplines, one insole. Hardware, firmware, biomechanics and brand — in one room in Ostrava.",
   "team.viktor.alt": "Viktor Gajda, hardware and frontend.",
@@ -279,11 +267,9 @@ const EN_TEXT = {
     "Builds the app, the data layer and the algorithms that turn a pressure map into a number. Helps with hardware too.",
   "team.vojtech.alt": "Vojtěch Kalabza, marketing and brand.",
   "team.vojtech.role": "MARKETING / BRAND",
-  "team.vojtech.desc":
-    "Owns the brand and communication. Knows how to explain technology so that anyone can follow.",
+  "team.vojtech.desc": "He looks after the brand and communication. He is finding a way to talk about the technology clearly.",
   "team.quote": "“We build what we were missing.”",
-  "team.quote.body":
-    "We wanted an insole that would explain our own stride. We couldn’t find one, so we are building it.",
+  "team.quote.body": "We wanted an insole that would show us how we actually run. We couldn’t find one, so we are building it.",
 
   /* Contact */
   "contact.chapter": "CONTACT",
@@ -315,7 +301,7 @@ const EN_TEXT = {
   "img.pcb.alt": "The flexible prototype board of SoleSens.",
   "img.sketch.alt": "The first hand-drawn sketches of the SoleSens insole.",
   "img.exploded.render.alt": "The exploded SoleSens insole — layers and electronics.",
-  "img.team.sprint.alt": "The InovaSole team at the Samsung Innovation Sprint.",
+  "img.team.sprint.alt": "The InovaSole team at a Samsung student workshop",
   "img.press.blesk.alt": "Photo: Blesk / Michal Charbulák.",
 };
 
