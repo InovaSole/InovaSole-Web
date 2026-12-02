@@ -4,10 +4,10 @@
  * Turns a transparent Blender render (insole-poster-raw-<layout>.png, produced by
  * render-poster.py) into the shipping LCP images.
  *
- *   desktop  ->  insole-poster-450.webp / insole-poster.webp / insole-poster-1800.webp / insole-poster.png
+ *   desktop  ->  insole-poster-450.webp (450) / insole-poster.webp (1440) / insole-poster-1800.webp / .png (1440)
  *   mobile   ->  insole-poster-mobile-450.webp / insole-poster-mobile.webp / insole-poster-mobile.png
  *
- * The desktop poster matches the CLOSED camera at 1440 x 900 (see
+ * The desktop poster matches the CLOSED camera of the 1440 x 900 (16:10) stage (see
  * assets/models/tools/poster-camera.json); the mobile poster matches the unchanged Figma
  * framing of the 470 x 360 media box.
  *
@@ -35,8 +35,8 @@ const jobs =
       ]
     : [
         [`${prefix}-450.webp`, 450, { quality: 80, alphaQuality: 88 }],
-        [`${prefix}.webp`, 900, { quality: 82, alphaQuality: 90 }],
-        [`${prefix}-1800.webp`, 1800, { quality: 78, alphaQuality: 88 }],
+        [`${prefix}.webp`, 1440, { quality: 80, alphaQuality: 90 }],
+        [`${prefix}-1800.webp`, 1800, { quality: 76, alphaQuality: 88 }],
       ];
 
 for (const [name, width, opts] of jobs) {
@@ -47,7 +47,7 @@ for (const [name, width, opts] of jobs) {
 
 const png = resolve(OUT, `${prefix}.png`);
 await sharp(SRC)
-  .resize({ width: 900, withoutEnlargement: true })
+  .resize({ width: LAYOUT === 'mobile' ? 900 : 1440, withoutEnlargement: true })
   .png({ compressionLevel: 9, palette: true, colours: 256, dither: 0.6 })
   .toFile(png);
 console.log(`${prefix}.png`.padEnd(32), statSync(png).size.toLocaleString(), 'bytes');

@@ -16,10 +16,10 @@ Dokument vlastní **3D specialista**. Pokrývá herní 3D asset (vložka), jeho 
 | --- | --- | --- | --- | --- |
 | Referenční GLB (netknutá kopie) | `assets/models/source/SoleSens_insole.glb` | glTF 2.0 binary | důkaz ekvivalence, návrat k originálu | 3 445 780 B, sha256 `73cf6ab278d146db63bea2beca3432b5d4aa3de379fa820e6d09e4e8c4568176` (shodné s Blender exportem) |
 | Optimalizovaný GLB (produkční) | `assets/models/insole-optimized.glb` | glTF 2.0 + Draco + WebP | načítá `js/insole-3d.js` | 779 128 B |
-| Poster 1800 | `assets/models/insole-poster-1800.webp` | WebP s alfou | desktop, 2× displeje | 44 842 B |
-| Poster 900 | `assets/models/insole-poster.webp` | WebP s alfou | **desktop LCP** (nové rámování) | 19 294 B |
-| Poster 450 | `assets/models/insole-poster-450.webp` | WebP s alfou | desktop, úzké displeje | 7 280 B |
-| Poster PNG | `assets/models/insole-poster.png` | PNG s alfou, 256 barev | fallback bez WebP (desktop) | 105 241 B |
+| Poster 1800 | `assets/models/insole-poster-1800.webp` | WebP s alfou | desktop, 1,25× | 25 278 B |
+| Poster 1440 | `assets/models/insole-poster.webp` | WebP s alfou | **desktop LCP** (stage 1:1) | 20 500 B |
+| Poster 450 | `assets/models/insole-poster-450.webp` | WebP s alfou | desktop, malé displeje | 4 722 B |
+| Poster PNG | `assets/models/insole-poster.png` | PNG s alfou, 256 barev | fallback bez WebP (desktop, 1440) | 99 601 B |
 | Poster mobil 900 | `assets/models/insole-poster-mobile.webp` | WebP s alfou | **mobil/tablet LCP** (Figma rámování) | 15 296 B |
 | Poster mobil 450 | `assets/models/insole-poster-mobile-450.webp` | WebP s alfou | mobil, 2× displeje | 6 314 B |
 | Poster mobil PNG | `assets/models/insole-poster-mobile.png` | PNG s alfou | fallback bez WebP (mobil) | 69 961 B |
@@ -198,11 +198,11 @@ Kapitoly ve `js/hero.js` (0,16–0,34 / 0,34–0,52 / 0,52–0,72 / 0,72–0,90)
 
 | p | fáze | kamera | model |
 | --- | --- | --- | --- |
-| 0,000–0,120 | zavřená póza, klid | CLOSED (d = 0,754 m) | snímek 1 |
-| 0,090–0,280 | dolly + pan (ease in/out) | d 0,754 → 1,584 m | snímek 1→64 |
+| 0,000–0,120 | zavřená póza, klid | CLOSED (d = 0,966 m) | snímek 1 |
+| 0,090–0,280 | dolly + pan (ease in/out) | d 0,966 → 1,309 m | snímek 1→64 |
 | 0,120–0,280 | otevírání | souběžně s dolly | snímek 1→64 |
-| 0,280–0,750 | **EXPLODED**, plně rozloženo | d = 1,584 m | snímek 64→243 |
-| 0,750–0,900 | návrat kamery | d 1,584 → 0,754 m | snímek 243→300 |
+| 0,280–0,750 | **EXPLODED**, plně rozloženo | d = 1,309 m | snímek 64→243 |
+| 0,750–0,900 | návrat kamery | d 1,309 → 0,966 m | snímek 243→300 |
 | **0,900–1,000** | **exit** — model odchází z kompozice | beze změny | snímek 300 |
 
 Výškový „floor“ (§6.2) může dolly mírně předsadit, když svršek roste rychleji než interpolace —
@@ -213,9 +213,9 @@ nikdy ale model nevytlačí z obrazu.
 | p | fáze | kamera |
 | --- | --- | --- |
 | 0,000–0,120 | zavřená póza | CLOSED (d = 0,914 m) |
-| 0,090–0,280 | dolly + pan | d 0,914 → 1,537 m |
-| 0,280–0,780 | **EXPLODED**, vejde se do boxu | d = 1,537 m |
-| 0,780–0,950 | návrat | d 1,537 → 0,914 m |
+| 0,090–0,280 | dolly + pan | d 0,914 → 1,245 m |
+| 0,280–0,780 | **EXPLODED**, vejde se do boxu | d = 1,245 m |
+| 0,780–0,950 | návrat | d 1,245 → 0,914 m |
 | 0,950–1,000 | drží zavřenou pózu, **žádný exit** | 0,914 m |
 
 Model **nikdy neopustí svůj box** — žádná translace, rotace ani změna opacity se v mobilu
@@ -238,37 +238,51 @@ konstantní** — model se během sekvence neotáčí; hýbe se jen vzdálenost 
 | pozice | `cíl + dir × d`, `dir = (cos az · cos el, sin el, sin az · cos el)` |
 | časová složka | **žádná** — kamera je čistá funkce `p` |
 
-### 6.1 Dva stavy a jejich prolnutí
+### 6.1 Stage a bezpečná zóna
 
-**CLOSED** (p = 0). Desktop se **počítá** při načtení a při každém resize (viz §6.3) — uzavřená
-vložka se zvětšila a je celá viditelná; mobil zůstává na Figma pozici beze změny.
+Desktopová stage je **celoširoká 16:10** (`.hero__media`: `left:0; top:50%; width:100%;
+aspect-ratio:1440/900; transform:translateY(-50%)`), takže canvas může použít celou výšku
+viewportu. Mobil (<768 px) má dál svůj box 470 × 360 na `left:-56px; top:36.2222%`.
+
+Solver nikdy nezasahuje do levého sloupce s textem. `safeRect()` počítá z **živého** boxu:
+
+| | desktop | mobil |
+| --- | --- | --- |
+| levý okraj | `max(box.left, 47,5 % vw + 16 px)` | `box.left + 4 % vw` |
+| pravý okraj | `min(box.right, vw − 3 %)` | `box.right − 4 % vw` |
+| svisle | `visible +/− 3 %` výšky stage | `visible +/− 4 % vh` |
+| střed X | střed safe rectu (72,8 % vw na 1440) | pásmo 0,60–0,68 (Figura) |
+
+Na 1440 × 900: safe rect **700…1397 × 27…873 px**; na 1024 × 768 (stage 1024 × 640, svisle
+centrovaná, y 64…704): **502…993 × 83…685 px**.
+
+### 6.2 Dva stavy a jejich prolnutí
+
+**CLOSED** (p = 0), řešeno z *malované* siluety (§6.3):
 
 | viewport | u | v | d | malovaná silueta | střed |
 | --- | --- | --- | --- | --- | --- |
-| 1440 × 900 | 0,0886 | 0,0622 | **0,7535 m** | 678 × 448 px (47,1 % vw) | 72,3 % / 47,5 % |
-| 1280 × 800 | 0,0884 | 0,0623 | 0,7550 m | 601 × 397 px (47,0 %) | 72,4 % / 47,5 % |
-| 1536 × 864 | 0,0886 | 0,0411 | 0,7528 m | 724 × 461 px (47,1 %) | 72,3 % / 47,5 % |
-| 1024 × 768 | 0,1013 | 0,1313 | 0,9505 m | 380 × 269 px (37,1 %) | 72,5 % / 47,5 % |
+| 1440 × 900 | −0,1374 | 0,0108 | **0,9659 m** | 693 × 364 px (48,1 % × 40,4 %) | 72,8 % / 47,5 % |
+| 1280 × 800 | −0,1385 | 0,0108 | 0,9689 m | 615 × 322 px (48,0 %) | 72,9 % / 47,5 % |
+| 1536 × 864 | −0,1369 | 0,0119 | 0,9644 m | 741 × 389 px (48,2 %) | 72,8 % / 47,5 % |
+| 1024 × 768 | −0,1782 | 0,0082 | 1,0833 m | 443 × 230 px (43,3 %) | 75,3 % / 47,5 % |
 | 390 × 844 (mobil) | 0,0149 | 0,0624 | 0,9142 m | 269 × 166 px (68,9 %) | 47,5 % / 61,9 % |
 
-Pro srovnání: původní Figma rámování dávalo na 1440 × 900 siluetu 571 px širokou, z níž ~50 px
-uřízl pravý okraj (viditelně 521 px). Nové je **678 px a celé viditelné** (+30 % šířky,
-+49 % výšky).
+Na 1440 × 900 je vložka **693 px široká a celá viditelná** (dřív 571 px s ~50 px uříznutými
+pravým okrajem). Je to maximum, které dovolí levý práh 47,5 % + 16 px.
 
-Mezi 768 a 1023 px se nové rámování **nepoužívá** — mediální box je tam nízký a sloupec
-s textem do něj zasahuje, takže zůstává původní rámování (beze změny).
+**EXPLODED** (počítá se při načtení a při každém resize, §6.3):
 
-**EXPLODED** (počítá se při načtení a při každém resize z reálné geometrie a reálného viewportu):
+| viewport | d | dolly | malovaná silueta (p ≈ 0,45) |
+| --- | --- | --- | --- |
+| 1440 × 900 | **1,309 m** | +35 % | 557 × 699 px = 38,7 % × **77,7 %** |
+| 1280 × 800 | 1,309 m | +35 % | 38,7 % × 77,7 % |
+| 1536 × 864 | 1,429 m | +48 % | 35,1 % × 78,8 % |
+| 1024 × 768 | 1,368 m | +26 % | 37,1 % × 61,9 % |
+| 390 × 844 (mobil) | 1,245 m | +36 % | 55,7 % × 34,9 % |
 
-| viewport | u | v | d | dolly |
-| --- | --- | --- | --- | --- |
-| 1440 × 900 | 0,1724 | 0,1425 | **1,5840 m** | +69 % |
-| 1440 × 800 | 0,1724 | 0,1375 | 1,5840 m | +69 % |
-| 1280 × 720 | 0,1724 | 0,1380 | 1,5840 m | +69 % |
-| 1024 × 768 | 0,1724 | 0,1517 | 1,5839 m | +69 % |
-| 768 × 1024 | 0,1989 | 0,2106 | 1,8023 m | +92 % |
-| 390 × 844 (mobil) | −0,0973 | 0,0964 | 1,5374 m | +68 % |
-| 1440 × 600 | 0,1966 | 0,0518 | 1,7836 m | +90 % |
+Otevřený stav je tedy na 1440 vysoký **699 px (78 % viewportu)** místo dřívějších ~500 px —
+přesně v pásmu, které zadání požadovalo (650–720 px), a stále celý viditelný.
 
 Prolnutí (ease in/out, obojí `smoothstep`):
 
@@ -282,58 +296,21 @@ u = lerp(closed.u, exploded.u, openPan · keep)
 v = lerp(closed.v, exploded.v, openPan · keep)
 ```
 
-### 6.2 Jak se počítá EXPLODED stav
+### 6.3 Jak se počítají oba stavy
 
-1. Při načtení se model projede **každý 4. snímek** (75 vzorků + snímek 300). Pro každý vzorek
-   se vezme 8 rohů bounding boxu každého z 83 meshů, transformuje se maticí uzlu a sjednotí do
-   jednoho **world-space AABB celé sestavy** (`sampleExplodedBox`). Cena ≈ 5 ms, jednou.
-2. `fitTarget()` změří **viditelnou část canvasu** = průnik boxu média s viewportem, odečte
-   požadovanou 4% rezervu na každé straně a zvolí cílový střed: horizontálně střed této oblasti
-   **clampnutý do pásma 0,60–0,68 šířky viewportu** (aby model nekolidoval s textem vlevo),
-   vertikálně její střed.
-3. `solveRig()` iterativně (40 kroků) hledá `{d, u, v}` tak, aby se projekce AABB vešla do
-   cílového obdélníku (NDC) a byla na něm vycentrovaná. Cena ≈ 0,03 ms, při každém resize.
-4. Při každé změně `p` se navíc spočítá **výškový floor**: skutečná póza v daném snímku se změří
-   a pokud by její projekce přetekla přes 4% rezervu nahoře/dole, vzdálenost se zvětší.
-   To je pojistka pro rychlý zdvih svršku (snímky 20–50), kterou by ručně laděná křivka
-   nestihla. Horizontální přetečení se **nezajišťuje** — zavřená vložka má podle Figmy
-   přesahovat pravý okraj.
-
-Nic z toho není závislé na 1440 px: při 1280 × 720, 1024 × 768, 768 × 1024, 1440 × 800
-i 1440 × 600 se kamera přepočítá a otevřený stav zůstane uvnitř.
-
-Kalibrace na Figmu (změřeno z exportů `24:7472` a `12:6759`) platí dnes už jen pro **mobil**
-a pro pásmo 768–1023 px:
-
-| | desktop 999 × 785 (jen <1024) | mobil 470 × 360 |
-| --- | --- | --- |
-| šířka siluety | 57,2 % boxu | **57,2 % boxu** |
-| střed X / Y | 51,3 % / 60,1 % | **51,3 % / 60,1 %** |
-| výška siluety | 44,9 % (Figma crop 38,2 %) | 46,1 % |
-
-Na desktopu (≥1024 px) ji nahradilo rámování z §6.3: celá silueta, 47 % šířky viewportu,
-střed 72,3 % / 47,5 %. Figma obrázek je navíc ořezávka, jejíž poměr stran (1,91) neodpovídá
-skutečné projekci modelu (1,70) — proto se výška rozchází o ~7 procentních bodů.
-
-### 6.3 Jak se počítá CLOSED stav (desktop)
-
-1. Z aktuální pózy (snímek 1) se vezmou **skutečné vrcholy** všech meshů (každý 3. vrchol,
-   ~25 000 bodů) a projektují se kamerou — měří se tedy *malovaná* silueta, ne konzervativní AABB
-   (ten je ~1,45× větší a u zavřené vložky by nechal 30 % místa prázdných).
-2. Cílový obdélník = **viditelná část mediálního boxu**: levý okraj `box.left + 10 px`
-   (aby vložka nezasahovala do textu, který na 1440 končí ~675 px), pravý okraj
-   `vw − 4 % vw`, svisle střed `0,475 × vh` (clampnuto do boxu).
-3. `solveInto()` (40 iterací, stejný algoritmus jako u EXPLODED) hledá `{d, u, v}` tak, aby se
-   silueta do obdélníku vešla a byla na něm vycentrovaná. Cena ~5 ms při načtení, ~9 ms při resize.
-4. Pokud by se silueta kvůli nízkému boxu nevešla svisle, řeší se znovu se středem boxu
-   (to je případ 1024 × 768, kde je box jen 500 px vysoký).
-
-Proč je střed na 72 %, a ne na 62–66 %: mediální box začíná na **47,9963 % šířky viewportu**
-(691 px na 1440). Silueta široká 650–690 px se do něj vejde jen tehdy, když její levý okraj
-leží u okraje boxu (700 px) — střed pak vyjde na (700 + 1382) / 2 = 1041 px = 72,3 %.
-Při středu 65 % (936 px) by maximální celá viditelná šířka byla 470 px, tj. *menší* než dnes.
-Pokud by designér chtěl střed na 65 %, stačí posunout box: `.hero__media { left: 40.6%; }` —
-rámování se přepočítá samo (levý okraj = `box.left + 10`).
+1. **Envelope pro EXPLODED.** Při načtení se projede každý 4. snímek (75 vzorků + 300). Pro
+   každý mesh se vezme ~64 vzorků vrcholů, transformují se maticí uzlu a promítnou do
+   **kamerových os** (`right`, `up`, `fwd`) → sjednotí se do jedné *kamerové krychle*
+   (`explodedSlab`). Ta obaluje skutečnou siluetu všech snímků, ne prázdné rohy diagonální
+   sestavy jako world-space AABB — proto se otevřený stav vejde do 78 % výšky místo 64 %.
+   Cena ≈ 15 ms, jednou.
+2. **CLOSED.** Z pózy snímku 1 se berou skutečné vrcholy (každý 3., ~25 000 bodů) a hledá se
+   `{d, u, v}` tak, aby se *malovaná* silueta vešla do safe rectu a byla na něm vycentrovaná
+   (40 iterací). Cena ≈ 5 ms při načtení, ≈ 7 ms při resize.
+3. Oba stavy používají stejný solver (`solveInto`) a stejný `safeRect()`.
+4. Při každé změně `p` běží ještě **výškový floor** z malované siluety (každý 8. vrchol,
+   max. 3 průchody, ≈ 0,3 ms) — pojistka pro rychlý zdvih svršku mezi snímky 20–50.
+5. Nic není závislé na 1440 px: všechny velikosti se počítají z živého boxu a viewportu.
 
 ### 6.4 Render posteru
 
@@ -341,29 +318,29 @@ Poster se renderuje **ze stejných čísel, která počítá modul** — `captur
 spustí `js/insole-3d.js` v headless Chromiu na 1440 × 900 a 390 × 844, přečte `api.measure(0)`
 a zapíše `assets/models/tools/poster-camera.json` (`{ desktop: {…}, mobile: {…} }`).
 
-`render-poster.py <outdir> <desktop|mobile>` pak:
+`render-poster.py <outdir> <desktop|mobile>`:
 
-- postaví perspektivní kameru přesně podle JSONu (FOV 26°, `sensor_fit = VERTICAL`, lens 51,98 mm),
+- postaví perspektivní kameru přesně podle JSONu (FOV 26°, `sensor_fit = VERTICAL`, 51,98 mm),
 - skryje `Floor`, zapne `film_transparent`, vyrenderuje 2100 px široký PNG s alfou
-  (desktop 2100 × 1650 při poměru 999 : 785, mobil 2100 × 1608 při 470 : 360),
-- `make-poster.mjs <raw.png> <desktop|mobile>` z něj udělá WebP varianty.
+  (desktop **2100 × 1312** při poměru 1440 : 900, mobil 2100 × 1608 při 470 : 360),
+- `make-poster.mjs <raw.png> <desktop|mobile>` udělá WebP varianty.
 
 | layout | soubory | velikosti |
 | --- | --- | --- |
-| desktop | `insole-poster.webp` (900), `-450`, `-1800`, `insole-poster.png` | 19 294 / 7 280 / 44 842 / 105 241 B |
+| desktop | `insole-poster.webp` (**1440**), `-450`, `-1800`, `insole-poster.png` (1440) | 20 500 / 4 722 / 25 278 / 99 601 B |
 | mobil | `insole-poster-mobile.webp` (900), `-450`, `-mobile.png` | 15 296 / 6 314 / 69 961 B |
 
 **Ověření zarovnání** (screenshot canvasu vs. posteru vs. prázdné pozadí, práh ΔRGB > 24):
 
-| viewport | poster bbox | canvas bbox | rozdíl |
+| viewport | poster bbox | canvas bbox | rozdíl (L/T/R/B) |
 | --- | --- | --- | --- |
-| 1440 × 900 | 702..1381 × 203..651 | 702..1380 × 203..651 | 0 / 0 / −1 / 0 px |
-| 1280 × 800 | 623..1227 × 180..578 | 625..1226 × 181..578 | 2 / 1 / −1 / 0 px |
-| 390 × 844 | 50..319 × 439..605 | 50..319 × 439..605 | 0 / 0 / 0 / 0 px |
+| 1440 × 900 | 701…1395 × 245…609 | 701…1395 × 245…609 | **0 / 0 / 0 / 0 px** |
+| 1280 × 800 | 623…1240 × 217…542 | 625…1240 × 218…541 | 2 / 1 / 0 / −1 px |
+| 1024 × 768 | 498…992 × 238…497 | 503…992 × 237…492 | 5 / −1 / 0 / −5 px |
+| 390 × 844 | 50…319 × 439…605 | 50…319 × 439…605 | **0 / 0 / 0 / 0 px** |
 
-Přechod poster → canvas je tedy na referenčních velikostech nepostřehnutelný (≤ 2 px).
-Na 1280 px je poster o 2 px jinde, protože je renderovaný pro 1440 (rámování se s viewportem
-mění jen nepatrně).
+Přechod poster → canvas je na 1440 × 900 a na mobilu pixel-identický, na 1280 ≤ 2 px
+a na 1024 ≤ 5 px (jeden poster pro celý desktop; rámování se s viewportem mění jen nepatrně).
 
 ---
 
@@ -412,7 +389,7 @@ animace je plně reverzibilní.
 | draw calls | 181 objektů na snímek + stínový průchod (naměřeno 544 GL draw callů/snímek v Chromium/ANGLE) | stejné |
 | GLB | 779 KB (Draco) | stejné |
 | Draco dekodér | 58 KB wrapper + 192 KB wasm (unpkg, cachuje se) | stejné |
-| poster (LCP) | 900 w = 19 KB / 1800 w = 45 KB | mobil 450 w = 6 KB / 900 w = 15 KB |
+| poster (LCP) | 1440 w = 20 KB / 1800 w = 25 KB | mobil 450 w = 6 KB / 900 w = 15 KB |
 
 - `renderer.setSize(w, h, false)` — CSS velikost vlastní layout, modul nikdy nemění CSS box.
 - `ResizeObserver` na canvasu; překresluje se **jen** při změně `p`, změně velikosti nebo
@@ -424,9 +401,9 @@ animace je plně reverzibilní.
 - Ověření kamery: při načtení 75 vzorků × 664 rohů ≈ 5 ms (jednou); výškový floor při každé
   změně `p` ≈ 0,3 ms (malovaná silueta, každý 8. vrchol, max. 3 průchody); řešení EXPLODED
   stavu při resize ≈ 0,03 ms.
-- CLOSED rámování (desktop) se řeší z malované siluety: ~25 000 vrcholů × 40 iterací ≈ 5 ms při
-  načtení / ≈ 9 ms při resize (naměřeno: `init 228 ms` včetně stažení GLB, `resize 9,2 ms`).
-  Scrub zůstává jeden snímek na krok (medián 16,6 ms, p95 21,1 ms).
+- CLOSED rámování (desktop) se řeší z malované siluety: ~25 000 vrcholů × 40 iterací ≈ 5 ms;
+  envelope pro EXPLODED (75 snímků × ~5 000 vzorků) ≈ 15 ms, jednou při načtení.
+  Naměřeno: `resize 6,8 ms`, scrub jeden snímek na krok (medián 16,6 ms, p95 24,9 ms).
 - `toneMappingExposure = 0,94` — doladěno tak, aby barva horní plochy odpovídala posteru
   (poster #bcb4aa vs. canvas #c6bdae před korekcí).
 - `dispose()` uvolní geometrie, materiály, textury, PMREM prostředí, observery i renderer
@@ -501,14 +478,17 @@ Používá se pro automatické testy rámování (`node tools/measure.mjs`).
 
 ### 11.2 Přesné kalibrační konstanty (z Figmy)
 
-**Desktop — hero 1440 × 900**
+**Desktop — celoširoká stage 16:10 (současný stav `css/pages.css`)**
 
-| | px | % z hero |
+| | px @ 1440 × 900 | % z hero |
 | --- | --- | --- |
-| left | **691,146** | 47,9963 % |
-| top | **−68** | −7,5556 % |
-| width | **999** | 69,3750 % |
-| height | **785** | 87,2222 % |
+| left | **0** | 0 % |
+| top | **50 % − 50 % výšky** (`translateY(-50%)`) | — |
+| width | **1440** | 100 % |
+| height | **900** | 100 % (aspect 1440 : 900) |
+
+Stage je 16:10 a svisle centrovaná: na 1440 × 900 splývá s viewportem, na 1024 × 768 je
+1024 × 640 (y 64…704). Modul si box změří sám, žádné jiné konstanty nepotřebuje.
 
 **Mobil — hero 390 × 900** (šířka 390, výška prvního bloku v Figmě 900)
  
@@ -523,9 +503,12 @@ Pro `100svh` layout (např. 390 × 844) drž box na stejných **px** (left −56
 procenta se pak počítají z 844 (−14,36 % / 38,63 % / 120,51 % / 42,65 %). Rozhodující je, že
 canvas má v obou případech **470 × 360 px** a jeho levý okraj je 56 px vlevo od viewportu.
 
-Box se **nesmí** re-layoutovat jinak (jiný poměr stran = jiné rámování). Pokud se box v
-responzivním layoutu proporcionálně zmenšuje, zachovejte poměr 999 : 785 (desktop) a
-470 : 360 (mobil); modul si aspect přepočítá sám.
+Box se **nesmí** re-layoutovat jinak (jiný poměr stran = jiné rámování). Desktop držte na
+poměru **1440 : 900**, mobil na **470 : 360**; modul si aspect přepočítá sám.
+
+> **Pozor na mobilní override.** Základní pravidlo má `top: 50%` + `transform: translateY(-50%)`.
+> V `@media (max-width: 767px)` je potřeba `transform: none;` — jinak se mobilní box posune
+> o 180 px nahoru (do textu). V repozitáři to v tuto chvíli **chybí** (viz §12).
 
 ### 11.3 Značkování
 
@@ -542,9 +525,9 @@ responzivním layoutu proporcionálně zmenšuje, zachovejte poměr 999 : 785 (d
     <img id="insole-poster" class="insole-poster" alt="…"
          src="assets/models/insole-poster.webp"
          srcset="assets/models/insole-poster-450.webp 450w,
-                 assets/models/insole-poster.webp 900w,
+                 assets/models/insole-poster.webp 1440w,
                  assets/models/insole-poster-1800.webp 1800w"
-         sizes="999px" />
+         sizes="100vw" />
   </picture>
   <canvas id="insole-canvas" class="insole-canvas"></canvas>
 </div>
@@ -609,21 +592,19 @@ insole.dispose();   // při odchodu na jinou stránku (SPA) nebo při zničení 
 ## 12. Známá omezení
 
 1. **CLOSED rámování už není kopií Figma obrázku** (na výslovné přání zadavatele): vložka je
-   na 1440 × 900 o 30 % širší, celá viditelná, střed 72,3 % / 47,5 %. Figma pozice zůstává
-   jen na mobilu (<768 px). Mezi 768 a 1023 px zůstává původní rámování (box je tam nízký
-   a text do něj zasahuje) — na těchto šířkách tedy desktop poster nesedí pixel na pixel.
-2. **Dolly +110 % (desktop) / +68 % (mobil)** mezi zavřeným a rozloženým stavem. Zavřená
-   vložka je nyní velká (47 % vw), rozložený stack potřebuje d 1,584 m, takže se kamera musí
-   vzdálit na dvojnásobek. Je to záměrný dramatický odjezd, ne chyba.
-3. **Zavřená vložka už nepřetéká** na desktopu (≥1024 px) — to bylo celé zadání této iterace.
-   Na mobilu a v pásmu 768–1023 px zůstává původní (Figma) rámování včetně pravého přetečení,
-   protože se tato pásma neměnila.
-   Na **1024 × 768** je box jen 500 px vysoký, takže silueta vyjde 380 px (37 % vw) — plně
-   viditelná, ale menší než na 1440; zvětšit by ji šlo jen posunem svislého středu nad 50 %.
-4. **EXPLODED stav se počítá z world-space AABB**, takže je konzervativní: nejširší okamžik
-   sekvence zaplní ~92 % povolené plochy, protože AABB obsahuje i prázdné rohy diagonální
-   sestavy. Těsnější (až +15 % velikosti) by byl fit na konvexní obal rohů jednotlivých dílů —
-   vědomě jsem zůstal u AABB podle zadání.
+   na 1440 × 900 693 px široká a celá viditelná, střed 72,8 % / 47,5 %. Figma pozice zůstává
+   jen na mobilu (<768 px).
+2. **Dolly +35 % (desktop) / +36 % (mobil)** mezi zavřeným a rozloženým stavem — mnohem
+   klidnější než dřív, protože otevřený stav už není svázaný world-space AABB.
+3. **Zavřená vložka nepřetéká** na žádné šířce — levý práh 47,5 % + 16 px a pravý 3 % platí
+   pro celý desktop. Na 1024 × 768 je stage jen 640 px vysoká, takže silueta vyjde 443 × 230 px
+   (43 % vw) — plně viditelná, ale menší než na 1440.
+   Na **1024 × 768** se žlutý tagline láme do dvou řádků a končí ~576 px; vložka začíná na
+   502 px, ale její levá špička je výš (y ≈ 250), takže se textem nekříží (ověřeno screenshotem).
+4. **EXPLODED stav se počítá z kamerové krychle** (envelope skutečných vrcholů všech snímků),
+   ne z world-space AABB — proto je otevřený stav na 78 % výšky a ne na 64 %. Envelope je
+   stále o ~5 % větší než malovaná silueta nejširšího snímku (vzorkování každého 4. snímku
+   a ~64 vrcholů na mesh), takže zbývá malá rezerva.
 5. **Kamera má konstantní azimut i elevaci.** Během sekvence se tedy model neotáčí; „pohyb
    kamery“ je pouze dolly + pan. Kdyby designér chtěl i rotaci, stačí do `RIG` přidat třetí
    stav s jiným azimutem a prolnout ho stejně jako `u`/`v`/`d`.
@@ -643,6 +624,12 @@ insole.dispose();   // při odchodu na jinou stránku (SPA) nebo při zničení 
 12. **Přesnost kvantizace**: pozice 16 bitů (~5 µm), normály 12 bitů. Bounding boxy se liší
    max. o 3 µm — pod hranicí měřitelnosti na obrazovce.
 13. Drobná odchylka odstínu mezi posterem a canvasem (cca 4 % jasu), korigovaná expozicí 0,94.
+14. **Mobilní stage je v CSS posunutá o 180 px nahoru**: základní pravidlo `.hero__media` má
+    `transform: translateY(-50%)` a mobilní override v `@media (max-width: 767px)` ho
+    neresetuje. Vložka pak sedí v textu. Oprava je jednořádková (`.hero__media { transform:
+    none; }` v mobilním bloku) — modul sám s boxem nehýbe, jen do něj rámuje.
+15. **Desktop poster je renderovaný pro 1440 × 900**; na 1280 × 800 sedí do 2 px, na
+    1024 × 768 do 5 px (jeden soubor pro celý desktop).
 
 ---
 
@@ -651,5 +638,7 @@ insole.dispose();   // při odchodu na jinou stránku (SPA) nebo při zničení 
 - `docs/asset-inventory.md` a `docs/progress.md` jsou mimo vlastnictví 3D specialisty —
   doplnit odkazy na `assets/models/*`, `js/insole-3d.js` a tento dokument.
 - Frontend: napojení `initInsole3D` do hero sekce dle §11, včetně pinningu a textů.
+- Frontend: doplnit `transform: none` do mobilního `.hero__media` (viz §12 bod 14) a upravit
+  `srcset` postaru (`insole-poster.webp` je nyní 1440w, `sizes="100vw"`).
 - Reviewer: ověřit chování na skutečném zařízení (M-series Mac, iPhone) — framing a výkon
   byly měřeny v Chromium (Metal ANGLE) na 1440 × 900 a 390 × 844.

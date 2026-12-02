@@ -75,13 +75,16 @@
   }
 }
 
+/* Full-width stage for the model: the camera solver owns the placement inside
+   it and keeps the model clear of the text column on the left. */
 .hero__media {
   position: absolute;
   z-index: 1;
-  left: 47.9963%;
-  top: -7.5556%;
-  width: 69.375%;
-  aspect-ratio: 999 / 785;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1440 / 900;
+  transform: translateY(-50%);
   overflow: hidden;
   pointer-events: none;
 }
@@ -1086,6 +1089,7 @@
     width: 470px;
     height: 360px;
     aspect-ratio: auto;
+    transform: none;
   }
 
   .hero__poster {

@@ -47,15 +47,17 @@ if (hero) {
 
   const clamp01 = (value) => (value < 0 ? 0 : value > 1 ? 1 : value);
 
-  // Desktop content → 3D progress mapping (module windows are read-only):
-  //   intro 0–0.25        closed pose (q = 0)
-  //   who 0.25–0.55       footbed + PCB opening (q 0.12 → ~0.49)
-  //   vision 0.55–0.88    components + close (q ~0.49 → 0.90)
-  //   exit 0.88–1.00      the model leaves (q 0.90 → 1.00)
-  const MODEL_INTRO_END = 0.25;
-  const MODEL_EXIT_START = 0.88;
-  const MODEL_CLOSED_UNTIL = 0.12; // insole-3d DESKTOP.animStart
-  const MODEL_ANIM_END = 0.9; // insole-3d DESKTOP.animEnd / exitStart
+  // Content → 3D input mapping. The module itself holds the closed pose until
+  // its animStart (q = 0.12, both windows), so p 0.04 maps to q 0.12: the
+  // opening starts almost immediately instead of after a quarter of the page.
+  //   p 0.00–0.04   closed hold (q = 0)
+  //   p 0.04–0.86   q 0.12 → 0.90 (desktop) / 0.97 (mobile animEnd)
+  //   p 0.86–1.00   desktop exit (q 0.90 → 1.00); mobile holds 0.97 (no exit)
+  const MODEL_HOLD_END = 0.04;
+  const MODEL_EXIT_START = 0.86;
+  const MODEL_ANIM_START = 0.12; // insole-3d DESKTOP/MOBILE.animStart
+  const MODEL_ANIM_END = 0.9; // insole-3d DESKTOP.animEnd
+  const MODEL_ANIM_END_MOBILE = 0.97; // insole-3d MOBILE.animEnd
 
   const isCompact = () => compactQuery.matches;
   const breakpoint = () => (isCompact() ? "mobile" : "desktop");
@@ -64,17 +66,26 @@ if (hero) {
   const hasIdle = "requestIdleCallback" in window;
 
   function modelProgress(p) {
-    if (isCompact()) return p;
-    if (p <= MODEL_INTRO_END) return 0;
+    if (p <= MODEL_HOLD_END) return 0;
+    if (isCompact()) {
+      if (p < MODEL_EXIT_START) {
+        return (
+          MODEL_ANIM_START +
+          ((p - MODEL_HOLD_END) / (MODEL_EXIT_START - MODEL_HOLD_END)) *
+            (MODEL_ANIM_END_MOBILE - MODEL_ANIM_START)
+        );
+      }
+      return MODEL_ANIM_END_MOBILE; // closed pose, held — no exit on mobile
+    }
     if (p < MODEL_EXIT_START) {
       return (
-        MODEL_CLOSED_UNTIL +
-        ((p - MODEL_INTRO_END) / (MODEL_EXIT_START - MODEL_INTRO_END)) *
-          (MODEL_ANIM_END - MODEL_CLOSED_UNTIL)
+        MODEL_ANIM_START +
+        ((p - MODEL_HOLD_END) / (MODEL_EXIT_START - MODEL_HOLD_END)) *
+          (MODEL_ANIM_END - MODEL_ANIM_START)
       );
     }
     // Ease the exit so the model is still visibly leaving at p≈0.95 and is
-    // fully gone only at p=1 (the exit region still starts at 0.88).
+    // fully gone only at p=1.
     const t = (p - MODEL_EXIT_START) / (1 - MODEL_EXIT_START);
     return MODEL_ANIM_END + (1 - MODEL_ANIM_END) * t * t;
   }

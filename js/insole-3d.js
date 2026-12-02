@@ -101,22 +101,16 @@ const CLOSED = {
 };
 
 /**
- * CLOSED framing rules for desktop: the whole closed silhouette is fitted inside the *visible*
- * part of the media box, as large as it can be, clear of the text column on the left.
+ * CLOSED framing rules for desktop: the whole closed silhouette is fitted inside the *safe
+ * area* of the stage (see SAFE below), as large as it can be.
  *
- *   left bound   media-box left edge + insetLeft (the text column ends ~675 px at 1440)
- *   right bound  viewport width − marginRight
- *   vertical     centred at centreY of the viewport, clamped inside the media box
- *
- * At 1440 × 900 this yields a silhouette of ≈ 681 × 391 px, i.e. 47.3 % of the viewport width,
- * fully visible (the old Figma framing was 571 px wide with ~50 px cut off by the right edge).
+ * At 1440 x 900 this yields a silhouette of ≈ 697 x 462 px, i.e. 48.4 % of the viewport width,
+ * fully visible and right of the copy column (the Figma framing was 571 px wide with ~50 px
+ * cut off by the right edge).
  */
 const CLOSED_FIT = {
-  insetLeft: 10,     // px from the media-box edge
-  marginRight: 0.04, // fraction of viewport width
-  marginY: 0.045,    // fraction of viewport height (top and bottom)
-  centreY: 0.475,    // fraction of viewport height
-  fill: 0.995,       // use 99.5 % of the fitted rect
+  centreY: 0.475, // preferred vertical centre, fraction of the viewport height
+  fill: 0.995,    // use 99.5 % of the safe rect
 };
 
 /** Vertex stride used when measuring the true (painted) silhouette, in vertices. */
@@ -166,11 +160,23 @@ const CAM_BASIS = (() => {
   return { dir, fwd, right, up };
 })();
 
-// Fitting constants for the exploded state.
-const FIT_MARGIN = 0.04;   // required clear margin, fraction of the viewport on every side
-const FIT_SAFETY = 0.97;   // shrink the fit by 3 % so nothing sits exactly on the margin line
-const FIT_BAND = [0.60, 0.68]; // requested horizontal centre band, fraction of the viewport
-const SAMPLE_STEP = 4;     // world-box sampling stride over the 300 reference frames
+/**
+ * SAFE AREA (desktop). The hero stage is full-width (1440:900), so the solver may use the whole
+ * height — but never the left column where the copy lives.
+ *
+ *   left   47.5 % of vw + 16 px  (the copy column lives left of this)
+ *   right  vw − 3 %
+ *   top/bottom  3 % inset inside the *visible* stage
+ */
+const SAFE = {
+  leftFrac: 0.475,
+  leftGap: 16,
+  rightFrac: 0.03,
+  vertFrac: 0.03,
+  safety: 0.97,          // keep 3 % off the bounds so nothing sits on the line
+};
+const MOBILE_BAND = [0.60, 0.68]; // mobile model centre band (matches the Figma composition)
+const SAMPLE_STEP = 4;     // frame sampling stride for the exploded envelope
 
 // Animation windows
 // animStart is the only timing constant that is not part of the reference: it holds the closed
@@ -280,6 +286,41 @@ function heightFitSilhouette(parts, state, aspect, yMin, yMax) {
 }
 
 /**
+ * Project a camera-space slab {x0,x1,y0,y1,z0,z1} (right / up / forward extents of the whole
+ * exploded sequence, unioned over all sampled frames) into NDC.
+ *
+ * This is the *actual* silhouette envelope of every frame — unlike a world-space AABB it does
+ * not contain the empty corners of a diagonal assembly, so the open state can use the full
+ * height of the stage instead of ~2/3 of it.
+ */
+function projectSlabNdc(slab, state, aspect, out = _proj) {
+  const invX = 1 / (TAN_HALF_FOV * aspect);
+  const invY = 1 / TAN_HALF_FOV;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    const x = i & 1 ? slab.x1 : slab.x0;
+    const y = i & 2 ? slab.y1 : slab.y0;
+    const z = i & 4 ? slab.z1 : slab.z0;
+    const depth = z + state.d;
+    const sd = depth < 1e-3 ? 1e-3 : depth;
+    const nx = (x - state.u) * invX / sd;
+    const ny = (y - state.v) * invY / sd;
+    if (nx < minX) minX = nx;
+    if (nx > maxX) maxX = nx;
+    if (ny < minY) minY = ny;
+    if (ny > maxY) maxY = ny;
+  }
+  out.minX = minX;
+  out.maxX = maxX;
+  out.minY = minY;
+  out.maxY = maxY;
+  return out;
+}
+
+/**
  * Iteratively solve { d, u, v } so that the projected box fits `target`
  * ({ cx, cy, halfW, halfH } in NDC) and is centred on it.
  */
@@ -302,11 +343,6 @@ function solveInto(measureFn, aspect, target, seed) {
     v += ey * d * TAN_HALF_FOV;
   }
   return { u, v, d };
-}
-
-/** Fit the world-space AABB of the exploded assembly (conservative, as specified). */
-function solveRig(box, aspect, target, seed) {
-  return solveInto((state, a, out) => projectBoxNdc(box, state, a, out), aspect, target, seed);
 }
 
 /**
@@ -590,7 +626,6 @@ export async function initInsole3D(options = {}) {
   const parts = []; // { object, positions } — vertex refs for the painted-silhouette measure
   const _corner = new THREE.Vector3();
   const _box = new THREE.Box3();
-  const explodedBox = new THREE.Box3();
   let explodedState = null; // { u, v, d } solved for the current canvas + viewport
   let closedState = null; // desktop CLOSED state solved from the painted silhouette
   let closedInfo = null; // last closed fit (QA / docs)
@@ -641,59 +676,75 @@ export async function initInsole3D(options = {}) {
    * The exploded camera state is derived from this once, so the widest moment of the sequence
    * is guaranteed to fit — nothing is hardcoded to 1440 px.
    */
-  function sampleExplodedBox() {
-    explodedBox.makeEmpty();
-    for (let f = 1; f <= 300; f += SAMPLE_STEP) {
-      poseAt(f);
-      measureWorldBox(_box);
-      explodedBox.union(_box);
-    }
-    poseAt(300);
-    measureWorldBox(_box);
-    explodedBox.union(_box);
-    poseAt(1);
-    return explodedBox;
-  }
+  const explodedSlab = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity };
+  const _slabTmp = { x0: 0, x1: 0, y0: 0, y1: 0, z0: 0, z1: 0 };
 
-  /** Visible part of the canvas inside the viewport, with the required margin applied. */
-  function fitTarget() {
-    const rect = canvas.getBoundingClientRect();
-    const vw = window.innerWidth || document.documentElement.clientWidth || rect.right;
-    const vh = window.innerHeight || document.documentElement.clientHeight || rect.bottom;
-    const mx = FIT_MARGIN * vw;
-    const my = FIT_MARGIN * vh;
-    const x0 = Math.max(rect.left, 0);
-    const x1 = Math.min(rect.right, vw);
-    const y0 = Math.max(rect.top, 0);
-    const y1 = Math.min(rect.bottom, vh);
-    const ax0 = Math.max(x0, mx);
-    const ax1 = Math.min(x1, vw - mx);
-    const ay0 = Math.max(y0, my);
-    const ay1 = Math.min(y1, vh - my);
-    const cx = clamp((ax0 + ax1) / 2, FIT_BAND[0] * vw, FIT_BAND[1] * vw);
-    const cy = (ay0 + ay1) / 2;
-    const halfWpx = Math.max(24, Math.min(cx - ax0, ax1 - cx) * FIT_SAFETY);
-    const halfHpx = Math.max(24, ((ay1 - ay0) / 2) * FIT_SAFETY);
-    const cxc = rect.left + rect.width / 2;
-    const cyc = rect.top + rect.height / 2;
-    const halfW = rect.width / 2;
-    const halfH = rect.height / 2;
-    return {
-      aspect: rect.width / Math.max(1, rect.height),
-      target: { cx: (cx - cxc) / halfW, cy: (cyc - cy) / halfH, halfW: halfWpx / halfW, halfH: halfHpx / halfH },
-      px: { ax0, ax1, ay0, ay1, cx, cy },
-      vw,
-      vh,
-    };
+  /** Union the camera-space extents of every part of the current pose into `slab`. */
+  function accumulateSlab(slab, out) {
+    const { right, up, fwd } = CAM_BASIS;
+    out.x0 = Infinity; out.x1 = -Infinity;
+    out.y0 = Infinity; out.y1 = -Infinity;
+    out.z0 = Infinity; out.z1 = -Infinity;
+    for (let p = 0; p < parts.length; p++) {
+      const part = parts[p];
+      const m = part.object.matrixWorld.elements;
+      const arr = part.positions.array;
+      const n = part.positions.count;
+      const stride = Math.max(1, Math.floor(n / 64)); // every part contributes ~64 samples
+      for (let i = 0; i < n; i += stride) {
+        const ix = i * 3;
+        const x = arr[ix];
+        const y = arr[ix + 1];
+        const z = arr[ix + 2];
+        const wx = m[0] * x + m[4] * y + m[8] * z + m[12];
+        const wy = m[1] * x + m[5] * y + m[9] * z + m[13];
+        const wz = m[2] * x + m[6] * y + m[10] * z + m[14];
+        const cxx = wx * right[0] + wy * right[1] + wz * right[2];
+        const cyy = wx * up[0] + wy * up[1] + wz * up[2];
+        const czz = wx * fwd[0] + wy * fwd[1] + wz * fwd[2];
+        if (cxx < out.x0) out.x0 = cxx;
+        if (cxx > out.x1) out.x1 = cxx;
+        if (cyy < out.y0) out.y0 = cyy;
+        if (cyy > out.y1) out.y1 = cyy;
+        if (czz < out.z0) out.z0 = czz;
+        if (czz > out.z1) out.z1 = czz;
+      }
+    }
+    slab.x0 = Math.min(slab.x0, out.x0);
+    slab.x1 = Math.max(slab.x1, out.x1);
+    slab.y0 = Math.min(slab.y0, out.y0);
+    slab.y1 = Math.max(slab.y1, out.y1);
+    slab.z0 = Math.min(slab.z0, out.z0);
+    slab.z1 = Math.max(slab.z1, out.z1);
+    return slab;
   }
 
   /**
-   * Target rect for the CLOSED state (NDC, relative to the canvas centre): the visible part of
-   * the media box, inset on the left so the insole never runs into the text column, with a
-   * viewport-proportional margin on the right, centred horizontally on that span and at
-   * CLOSED_FIT.centreY vertically (clamped so the silhouette stays inside the box).
+   * Camera-space envelope of the whole 300-frame sequence (sampled every SAMPLE_STEP frames).
+   * Cheap: ~84 parts x ~64 samples x 75 frames.
    */
-  function closedFitTarget() {
+  function sampleExplodedSlab() {
+    explodedSlab.x0 = Infinity; explodedSlab.x1 = -Infinity;
+    explodedSlab.y0 = Infinity; explodedSlab.y1 = -Infinity;
+    explodedSlab.z0 = Infinity; explodedSlab.z1 = -Infinity;
+    for (let f = 1; f <= 300; f += SAMPLE_STEP) {
+      poseAt(f);
+      root.updateMatrixWorld(true);
+      accumulateSlab(explodedSlab, _slabTmp);
+    }
+    poseAt(300);
+    root.updateMatrixWorld(true);
+    accumulateSlab(explodedSlab, _slabTmp);
+    poseAt(1);
+    root.updateMatrixWorld(true);
+    return explodedSlab;
+  }
+
+  /**
+   * Safe rectangle in viewport px: the visible stage minus the left copy column, with the
+   * margins from SAFE. Everything the solver does derives from this — nothing is tied to 1440.
+   */
+  function safeRect() {
     const rect = canvas.getBoundingClientRect();
     const vw = window.innerWidth || document.documentElement.clientWidth || rect.right;
     const vh = window.innerHeight || document.documentElement.clientHeight || rect.bottom;
@@ -701,35 +752,99 @@ export async function initInsole3D(options = {}) {
     const visRight = Math.min(rect.right, vw);
     const visTop = Math.max(rect.top, 0);
     const visBottom = Math.min(rect.bottom, vh);
-    const left = Math.max(visLeft + CLOSED_FIT.insetLeft, visLeft);
-    const right = Math.min(visRight, vw - CLOSED_FIT.marginRight * vw);
-    const top = Math.max(visTop, CLOSED_FIT.marginY * vh);
-    const bottom = Math.min(visBottom, vh - CLOSED_FIT.marginY * vh);
-    const cx = (left + right) / 2;
-    const cy = clamp(CLOSED_FIT.centreY * vh, top, bottom);
-    const halfWpx = Math.max(24, ((right - left) / 2) * CLOSED_FIT.fill);
-    const halfHpx = Math.max(24, (Math.min(cy - top, bottom - cy)) * CLOSED_FIT.fill);
-    const cxCanvas = rect.left + rect.width / 2;
-    const cyCanvas = rect.top + rect.height / 2;
+    const stageH = Math.max(1, visBottom - visTop);
+
+    let left;
+    let right;
+    let top;
+    let bottom;
+    let cx;
+
+    if (api.breakpoint === 'mobile') {
+      // Mobile keeps the Figma composition: 4 % margins inside the 470 x 360 stage and the
+      // model centred in the same 0.60-0.68 band as before (its position must not move).
+      const mx = 0.04 * vw;
+      const my = 0.04 * vh;
+      left = Math.max(visLeft, mx);
+      right = Math.min(visRight, vw - mx);
+      top = Math.max(visTop, my);
+      bottom = Math.min(visBottom, vh - my);
+      cx = clamp((left + right) / 2, MOBILE_BAND[0] * vw, MOBILE_BAND[1] * vw);
+    } else {
+      // Desktop: hard 47.5 % + 16 px bound (the copy column), 3 % off the vertical edges.
+      left = Math.max(visLeft, SAFE.leftFrac * vw + SAFE.leftGap);
+      right = Math.min(visRight, vw - SAFE.rightFrac * vw);
+      top = visTop + SAFE.vertFrac * stageH;
+      bottom = visBottom - SAFE.vertFrac * stageH;
+      cx = (left + right) / 2;
+    }
+
+    return {
+      left, right, top, bottom,
+      cx,
+      cy: (top + bottom) / 2,
+      width: Math.max(1, right - left),
+      height: Math.max(1, bottom - top),
+      visLeft, visRight, visTop, visBottom,
+      vw, vh,
+      rect,
+      aspect: rect.width / Math.max(1, rect.height),
+    };
+  }
+
+  /** Fit target for the EXPLODED state: the whole safe rectangle, centred in it. */
+  function fitTarget() {
+    const safe = safeRect();
+    const rect = safe.rect;
+    const halfWpx = Math.max(24, (safe.width / 2) * SAFE.safety);
+    const halfHpx = Math.max(24, (safe.height / 2) * SAFE.safety);
+    const cxc = rect.left + rect.width / 2;
+    const cyc = rect.top + rect.height / 2;
     const halfW = rect.width / 2;
     const halfH = rect.height / 2;
     return {
-      aspect: rect.width / Math.max(1, rect.height),
-      target: { cx: (cx - cxCanvas) / halfW, cy: (cyCanvas - cy) / halfH, halfW: halfWpx / halfW, halfH: halfHpx / halfH },
-      px: { left, right, top, bottom, cx, cy, halfW: halfWpx, halfH: halfHpx },
+      aspect: safe.aspect,
+      target: {
+        cx: (safe.cx - cxc) / halfW,
+        cy: (cyc - safe.cy) / halfH,
+        halfW: halfWpx / halfW,
+        halfH: halfHpx / halfH,
+      },
+      px: { ax0: safe.left, ax1: safe.right, ay0: safe.top, ay1: safe.bottom, cx: safe.cx, cy: safe.cy },
+      vw: safe.vw,
+      vh: safe.vh,
     };
   }
 
   /**
-   * Solve the CLOSED camera state.
-   *
-   * Monumental framing is applied from 1024 px up: below that the media box is short and the
-   * caption column reaches into it, so the previous (Figma) framing is kept — the mobile layout
-   * (<768) is untouched by design.
+   * Target rect for the CLOSED state (NDC, relative to the canvas centre): the safe area from
+   * safeRect(), horizontally centred on it and vertically at CLOSED_FIT.centreY (clamped so the
+   * silhouette stays inside the safe area). Maximises size.
+   */
+  function closedFitTarget() {
+    const safe = safeRect();
+    const rect = safe.rect;
+    const cx = safe.cx;
+    const cy = clamp(CLOSED_FIT.centreY * safe.vh, safe.top, safe.bottom);
+    const halfWpx = Math.max(24, (safe.width / 2) * CLOSED_FIT.fill);
+    const halfHpx = Math.max(24, Math.min(cy - safe.top, safe.bottom - cy) * CLOSED_FIT.fill);
+    const cxc = rect.left + rect.width / 2;
+    const cyc = rect.top + rect.height / 2;
+    const halfW = rect.width / 2;
+    const halfH = rect.height / 2;
+    return {
+      aspect: safe.aspect,
+      target: { cx: (cx - cxc) / halfW, cy: (cyc - cy) / halfH, halfW: halfWpx / halfW, halfH: halfHpx / halfH },
+      px: { left: safe.left, right: safe.right, top: safe.top, bottom: safe.bottom, cx, cy, halfW: halfWpx, halfH: halfHpx },
+    };
+  }
+
+  /**
+   * Solve the CLOSED camera state from the painted silhouette (desktop only — the mobile stage
+   * keeps its Figma framing verbatim).
    */
   function solveClosedState() {
-    const vw = window.innerWidth || canvas.getBoundingClientRect().right;
-    if (api.breakpoint === 'mobile' || !parts.length || vw < 1024) {
+    if (api.breakpoint === 'mobile' || !parts.length) {
       closedState = null;
       closedInfo = null;
       return;
@@ -753,12 +868,11 @@ export async function initInsole3D(options = {}) {
     const halfH = rect.height / 2;
     const y0 = cyCanvas - probe.maxY * halfH;
     const y1 = cyCanvas - probe.minY * halfH;
-    const visTop = Math.max(rect.top, 0);
-    const visBottom = Math.min(rect.bottom, window.innerHeight || rect.bottom);
+    const safe = safeRect();
     let final = state;
-    if (y0 < visTop - 0.5 || y1 > visBottom + 0.5) {
-      const cy = (Math.max(visTop, 0) + visBottom) / 2;
-      const half = ((visBottom - Math.max(visTop, 0)) / 2) * CLOSED_FIT.fill;
+    if (y0 < safe.top - 0.5 || y1 > safe.bottom + 0.5) {
+      const cy = safe.cy;
+      const half = (safe.height / 2) * CLOSED_FIT.fill;
       const retry = { ...fit, target: { ...fit.target, cy: (cyCanvas - cy) / halfH, halfH: half / halfH } };
       final = solveInto(
         (st, a, out) => projectVerticesNdc(parts, st, a, SILHOUETTE_STRIDE, out),
@@ -776,7 +890,12 @@ export async function initInsole3D(options = {}) {
     if (!model || !partBoxes.length) return;
     const fit = fitTarget();
     const seed = explodedState || { u: CLOSED[api.breakpoint].u, v: CLOSED[api.breakpoint].v, d: CLOSED[api.breakpoint].d };
-    explodedState = solveRig(explodedBox, fit.aspect, fit.target, seed);
+    explodedState = solveInto(
+      (st, a, out) => projectSlabNdc(explodedSlab, st, a, out),
+      fit.aspect,
+      fit.target,
+      seed,
+    );
     solveClosedState();
   }
 
@@ -869,8 +988,11 @@ export async function initInsole3D(options = {}) {
       const vh = window.innerHeight || rect.bottom;
       const cyc = rect.top + rect.height / 2;
       const halfH = rect.height / 2;
-      const yMax = (cyc - Math.max(rect.top, FIT_MARGIN * vh)) / halfH;
-      const yMin = (cyc - Math.min(rect.bottom, vh - FIT_MARGIN * vh)) / halfH;
+      const visTop = Math.max(rect.top, 0);
+      const visBottom = Math.min(rect.bottom, vh);
+      const inset = SAFE.vertFrac * (visBottom - visTop);
+      const yMax = (cyc - (visTop + inset)) / halfH;
+      const yMin = (cyc - (visBottom - inset)) / halfH;
       const floor = heightFitSilhouette(parts, rig, rect.width / Math.max(1, rect.height), yMin, yMax);
       if (floor > rig.d * 1.002) setCamera(rig.u, rig.v, floor);
     }
@@ -1107,7 +1229,7 @@ export async function initInsole3D(options = {}) {
   // Bake the assembly's world bounds over the whole clip and solve the exploded framing for
   // this canvas / viewport. Cheap (≈660 transformed points per sampled frame) and done once.
   collectPartBoxes();
-  sampleExplodedBox();
+  sampleExplodedSlab();
   refreshFraming();
 
   // First frame at the caller's current progress (0 until told otherwise).
