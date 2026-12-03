@@ -473,6 +473,11 @@
   color: var(--accent);
 }
 
+.works__label--muted {
+  margin-top: 24px;
+  color: var(--text-2);
+}
+
 .works__item {
   display: grid;
   grid-template-columns: 24px 1fr;
@@ -483,10 +488,14 @@
 
 .works__index {
   grid-row: span 2;
-  font-size: 9px;
+  font-size: 16px;
   line-height: 1.8;
   letter-spacing: 0.1em;
   color: var(--accent);
+}
+
+.works--muted .works__index {
+  color: var(--text-2);
 }
 
 .works__title {
@@ -1176,6 +1185,11 @@
   .proto.section .works__index,
   .proto.section .proto-captions .is-current {
     color: var(--accent-ink);
+  }
+
+  .proto.section .works__label--muted,
+  .proto.section .works--muted .works__index {
+    color: var(--ink-muted-strong);
   }
 
   .proto.section .proto-captions p {

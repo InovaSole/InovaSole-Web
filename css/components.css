@@ -58,18 +58,18 @@
 
 .section-head {
   display: grid;
-  gap: 20px;
+  gap: 16px;
   max-width: 720px;
 }
 
 .section-head .t-h2,
 .section-head .t-h2-page {
   max-width: 620px;
+  margin-bottom: 16px;
 }
 
 .section-head__body {
   max-width: 520px;
-  margin-top: 16px;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--text-2);
@@ -611,8 +611,7 @@
 .press__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 28px;
-  margin-top: 28px;
+  gap: 12px 28px;
 }
 
 .press__awards {
