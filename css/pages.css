@@ -876,11 +876,11 @@
   }
 
   .hero__rule {
-    width: clamp(10px, 10.5vw, 151px);
+    width: clamp(10px, 10.5vw, 15px);
   }
 
   .hero__more:hover .hero__rule {
-    width: clamp(15px, 12.5vw, 175px);
+    width: clamp(15px, 12.5vw, 20px);
   }
 
   .hero__cta--mobile {
@@ -1133,6 +1133,11 @@
 
   .who.section .t-h2,
   .proto.section .t-h2 {
+    color: var(--ink);
+  }
+
+  .who.section .t-h2-press,
+  .proto.section .t-h2-press {
     color: var(--ink);
   }
 

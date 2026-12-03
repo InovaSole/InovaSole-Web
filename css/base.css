@@ -334,6 +334,14 @@ ol {
   letter-spacing: -0.028em;
 }
 
+.t-h2-press {
+  font-size: var(--fs-h2-home);
+  line-height: var(--lh-h2-home);
+  letter-spacing: -0.028em;
+  margin-top: 14px;
+  margin-bottom: 14px;
+}
+
 .t-h2-page {
   font-size: var(--fs-h2-page);
   line-height: var(--lh-h2-page);
