@@ -524,7 +524,7 @@
   font-size: clamp(26px, 3.7vw, 56px);
   line-height: 1.1;
   letter-spacing: -0.035em;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .quote-band__aside {
@@ -542,7 +542,7 @@
 }
 
 .quote-band__aside .deco__coords {
-  color: var(--ink-muted-strong);
+  color: var(--text-2);
 }
 
 .quote-band__grid {
@@ -554,7 +554,7 @@
   max-width: 520px;
   font-size: 15px;
   line-height: 24px;
-  color: rgb(22 24 29 / 0.7);
+  color: var(--text-2);
 }
 
 .quote-band__attr {
@@ -563,6 +563,22 @@
   line-height: 1.4;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.surface-light .quote-band__quote {
+  color: var(--ink);
+}
+
+.surface-light .quote-band__aside .deco__coords {
+  color: var(--ink-muted-strong);
+}
+
+.surface-light .quote-band__body {
+  color: rgb(22 24 29 / 0.7);
+}
+
+.surface-light .quote-band__attr {
   color: rgb(22 24 29 / 0.75);
 }
 
@@ -1271,4 +1287,4 @@
   .value-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-
+}

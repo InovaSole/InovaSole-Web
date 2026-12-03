@@ -374,7 +374,7 @@ body.is-menu-open {
 @media (min-width: 768px) {
   .site-header__inner {
     padding-top: 30px;
-    padding-bottom: 35px;
+    padding-bottom: 40px;
   }
 
   .brand-mark {
