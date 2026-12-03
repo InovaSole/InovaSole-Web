@@ -105,6 +105,19 @@
   --dot-faint: radial-gradient(circle at 12px 12px, rgb(217 217 217 / 0.14) 0 1px, transparent 1.6px);
 }
 
+/* Target a specific element (or use 'body' / 'html' for the whole page) */
+body {
+  overflow: auto; /* Ensures scrolling still works */
+  scrollbar-width: none; /* Firefox, Chrome, Edge (modern standard) */
+  -ms-overflow-style: none; /* Legacy Internet Explorer and Edge */
+}
+
+/* Safari and older WebKit-based browsers */
+body::-webkit-scrollbar {
+  display: none;
+}
+
+
 /* --------------------------------------------------------------------------
    Reset
    -------------------------------------------------------------------------- */

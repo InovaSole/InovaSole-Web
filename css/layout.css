@@ -35,8 +35,9 @@
    -------------------------------------------------------------------------- */
 
 .site-header {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
+  background-color: var(--bg-darker);
   z-index: 60;
 }
 
@@ -44,7 +45,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-top: 22px;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .wordmark {

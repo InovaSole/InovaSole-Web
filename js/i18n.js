@@ -40,8 +40,7 @@ const EN_TEXT = {
   /* Home */
   "home.hero.eyebrow": "PROTOTYPE IN DEVELOPMENT — OSTRAVA",
   "home.hero.tagline": "Freedom in every step.",
-  "home.hero.subline":
-    "A smart running insole that measures pressure under your foot and shows how you actually run.",
+  "home.hero.subline": "Prototype v2",
   "home.hero.more": "Learn more",
   "home.hero.cta": "View the prototype",
   "home.hero.ctaMobile": "CONTACT — WRITE TO US",

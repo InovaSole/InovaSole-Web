@@ -182,14 +182,14 @@
 }
 
 .hero__rule {
-  width: 90px;
+  width: 10px;
   height: 1px;
   background: rgb(244 245 247 / 0.72);
   transition: width 0.25s var(--ease), background 0.25s var(--ease);
 }
 
 .hero__more:hover .hero__rule {
-  width: 110px;
+  width: 15px;
   background: var(--accent);
 }
 
@@ -866,11 +866,11 @@
   }
 
   .hero__rule {
-    width: clamp(90px, 10.5vw, 151px);
+    width: clamp(10px, 10.5vw, 151px);
   }
 
   .hero__more:hover .hero__rule {
-    width: clamp(110px, 12.5vw, 175px);
+    width: clamp(15px, 12.5vw, 175px);
   }
 
   .hero__cta--mobile {
