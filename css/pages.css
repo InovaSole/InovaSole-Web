@@ -398,7 +398,8 @@
 
 .proto-strip {
   display: grid;
-  grid-template-columns: 1.55fr 1.15fr 0.65fr;
+  /* Fits 1, 2, or more images equaly across the screen */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(140px, 18vw, 220px)), 1fr));
   gap: 12px;
   margin-top: clamp(28px, 3vw, 40px);
   align-items: stretch;
@@ -853,7 +854,7 @@
     margin-top: 18px;
     font-size: clamp(16px, calc(0.952vw + 10.29px), 24px);
     font-size: min(clamp(16px, calc(0.952vw + 10.29px), 24px), 2.667svh);
-    color: var(--white);
+    color: var(--text-2);
   }
 
   .hero__bottom {
@@ -903,18 +904,15 @@
   }
 
   .proto__layout {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
     gap: clamp(32px, 3vw, 48px);
-    align-items: start;
   }
 
   .proto-strip {
-    grid-template-columns: 356fr 266fr 150fr;
     gap: 20px;
   }
 
   .proto-strip .media {
-    height: clamp(150px, 14vw, 200px);
+    height: clamp(150px, 14vw, 400px);
   }
 
   .page-hero__grid {
@@ -1032,11 +1030,6 @@
 
   .page-hero__lead {
     margin-top: 8px;
-  }
-
-  .proto__layout {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 64px;
   }
 
   .proto-hero__grid {

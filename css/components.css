@@ -69,7 +69,7 @@
 
 .section-head__body {
   max-width: 520px;
-  margin-top: 28px;
+  margin-top: 16px;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--text-2);
