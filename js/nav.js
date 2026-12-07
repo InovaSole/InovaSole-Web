@@ -10,7 +10,11 @@ const root = document.documentElement;
 const menu = document.getElementById("mobile-menu");
 const toggle = document.querySelector(".menu-toggle");
 const mqDesktop = window.matchMedia("(min-width: 1200px)");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let isOpen = false;
+let menuGeneration = 0;
+let closeTimer = 0;
+let closeListener = null;
 
 initI18n();
 
@@ -41,28 +45,75 @@ function setToggleLabel() {
   toggle.setAttribute("aria-label", t(isOpen ? "ui.menu.close" : "ui.menu.open"));
 }
 
+function clearPendingClose() {
+  if (closeTimer) {
+    window.clearTimeout(closeTimer);
+    closeTimer = 0;
+  }
+  if (menu && closeListener) {
+    menu.removeEventListener("transitionend", closeListener);
+    closeListener = null;
+  }
+}
+
+function finishClose(generation) {
+  clearPendingClose();
+  if (!menu || isOpen || generation !== menuGeneration) return;
+  menu.hidden = true;
+}
+
 function openMenu() {
   if (!menu || !toggle) return;
+  clearPendingClose();
+  menuGeneration += 1;
   menu.hidden = false;
   menu.inert = false;
   toggle.setAttribute("aria-expanded", "true");
   document.body.classList.add("is-menu-open");
   isOpen = true;
   setToggleLabel();
+
+  if (!reduceMotion.matches && !menu.classList.contains("is-open")) {
+    // Commit opacity: 0 / transform before transitioning to .is-open.
+    void menu.offsetWidth;
+  }
+  menu.classList.add("is-open");
+
   const first = menu.querySelector("a[href]");
   if (first) first.focus({ preventScroll: true });
 }
 
-function closeMenu({ restoreFocus = true } = {}) {
+function closeMenu({ restoreFocus = true, immediate = false } = {}) {
   if (!menu || !toggle) return;
   const wasOpen = isOpen;
-  menu.hidden = true;
-  menu.inert = true;
+  const generation = ++menuGeneration;
+  clearPendingClose();
+  isOpen = false;
   toggle.setAttribute("aria-expanded", "false");
   document.body.classList.remove("is-menu-open");
-  isOpen = false;
   setToggleLabel();
   if (wasOpen && restoreFocus) toggle.focus({ preventScroll: true });
+  menu.inert = true;
+
+  if (immediate || reduceMotion.matches || mqDesktop.matches) {
+    menu.classList.remove("is-open");
+    menu.hidden = true;
+    return;
+  }
+
+  if (menu.hidden) {
+    menu.classList.remove("is-open");
+    return;
+  }
+
+  menu.classList.remove("is-open");
+  closeListener = (event) => {
+    if (event.target === menu && event.propertyName === "opacity") {
+      finishClose(generation);
+    }
+  };
+  menu.addEventListener("transitionend", closeListener);
+  closeTimer = window.setTimeout(() => finishClose(generation), 380);
 }
 
 if (menu && toggle) {
@@ -102,7 +153,7 @@ if (menu && toggle) {
   });
 
   const onChange = (event) => {
-    if (event.matches) closeMenu({ restoreFocus: false });
+    if (event.matches) closeMenu({ restoreFocus: false, immediate: true });
   };
 
   if (mqDesktop.addEventListener) mqDesktop.addEventListener("change", onChange);
@@ -119,4 +170,4 @@ root.dataset.lang = getLang();
 setToggleLabel();
 
 /* Any in-page anchor that opens a new page state should drop the menu. */
-window.addEventListener("pageshow", () => closeMenu({ restoreFocus: false }));
+window.addEventListener("pageshow", () => closeMenu({ restoreFocus: false, immediate: true }));

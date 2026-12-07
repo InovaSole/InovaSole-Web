@@ -741,11 +741,31 @@ export async function initInsole3D(options = {}) {
   }
 
   /**
+   * Canvas rect in pinned viewport coordinates (invariant to page scroll after the
+   * sticky media layer unpins at the bottom of the sequence).
+   */
+  function pinnedCanvasRect() {
+    const rect = canvas.getBoundingClientRect();
+    const stage = typeof canvas.closest === 'function' ? canvas.closest('.sequence__media') : null;
+    const stageRect = stage ? stage.getBoundingClientRect() : null;
+    const top = stageRect ? rect.top - stageRect.top : rect.top;
+    const left = stageRect ? rect.left - stageRect.left : rect.left;
+    return {
+      left,
+      right: left + rect.width,
+      top,
+      bottom: top + rect.height,
+      width: rect.width,
+      height: rect.height,
+    };
+  }
+
+  /**
    * Safe rectangle in viewport px: the visible stage minus the left copy column, with the
    * margins from SAFE. Everything the solver does derives from this — nothing is tied to 1440.
    */
   function safeRect() {
-    const rect = canvas.getBoundingClientRect();
+    const rect = pinnedCanvasRect();
     const vw = window.innerWidth || document.documentElement.clientWidth || rect.right;
     const vh = window.innerHeight || document.documentElement.clientHeight || rect.bottom;
     const visLeft = Math.max(rect.left, 0);
@@ -850,6 +870,9 @@ export async function initInsole3D(options = {}) {
       return;
     }
     const fit = closedFitTarget();
+    root.position.set(0, 0, 0);
+    root.rotation.set(0, 0, 0);
+    root.scale.setScalar(1);
     poseAt(1);
     root.updateMatrixWorld(true);
     const seed = closedState || CLOSED.desktop;
@@ -863,7 +886,7 @@ export async function initInsole3D(options = {}) {
     // leave the visible box, re-solve centred inside it instead.
     const probe = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
     projectVerticesNdc(parts, state, fit.aspect, SILHOUETTE_STRIDE, probe);
-    const rect = canvas.getBoundingClientRect();
+    const rect = pinnedCanvasRect();
     const cyCanvas = rect.top + rect.height / 2;
     const halfH = rect.height / 2;
     const y0 = cyCanvas - probe.maxY * halfH;
@@ -983,18 +1006,20 @@ export async function initInsole3D(options = {}) {
     const stage = !reducedMotion && p < (api.breakpoint === 'mobile' ? MOBILE.exitStart : DESKTOP.exitStart);
     if (stage && parts.length) {
       root.updateMatrixWorld(true);
-      const rect = canvas.getBoundingClientRect();
+      const rect = pinnedCanvasRect();
       const vw = window.innerWidth || rect.right;
       const vh = window.innerHeight || rect.bottom;
       const cyc = rect.top + rect.height / 2;
       const halfH = rect.height / 2;
       const visTop = Math.max(rect.top, 0);
       const visBottom = Math.min(rect.bottom, vh);
-      const inset = SAFE.vertFrac * (visBottom - visTop);
-      const yMax = (cyc - (visTop + inset)) / halfH;
-      const yMin = (cyc - (visBottom - inset)) / halfH;
-      const floor = heightFitSilhouette(parts, rig, rect.width / Math.max(1, rect.height), yMin, yMax);
-      if (floor > rig.d * 1.002) setCamera(rig.u, rig.v, floor);
+      if (visBottom > visTop && rect.width > 1 && rect.height > 1) {
+        const inset = SAFE.vertFrac * (visBottom - visTop);
+        const yMax = (cyc - (visTop + inset)) / halfH;
+        const yMin = (cyc - (visBottom - inset)) / halfH;
+        const floor = heightFitSilhouette(parts, rig, rect.width / Math.max(1, rect.height), yMin, yMax);
+        if (floor > rig.d * 1.002) setCamera(rig.u, rig.v, floor);
+      }
     }
     const exit = applyExit(reducedMotion ? 0 : p);
     lastFrame = frame;
@@ -1018,7 +1043,7 @@ export async function initInsole3D(options = {}) {
     applyProgress(value);
     root.updateMatrixWorld(true);
     measureWorldBox(currentBox);
-    const rect = canvas.getBoundingClientRect();
+    const rect = pinnedCanvasRect();
     const vw = window.innerWidth || rect.right;
     const vh = window.innerHeight || rect.bottom;
     const b = projectBoxNdc(currentBox, rig, rect.width / Math.max(1, rect.height), { minX: 0, maxX: 0, minY: 0, maxY: 0 });
@@ -1129,6 +1154,8 @@ export async function initInsole3D(options = {}) {
 
   function onResize() {
     if (disposed) return;
+    const box = canvas.getBoundingClientRect();
+    if (box.width < 2 || box.height < 2) return;
     measure();
     if (!explicitBreakpoint && mobileQuery) {
       const next = mobileQuery.matches ? 'mobile' : 'desktop';
@@ -1211,7 +1238,7 @@ export async function initInsole3D(options = {}) {
         for (const entry of entries) inView = entry.isIntersecting;
         if (inView) requestRender();
       },
-      { rootMargin: '100px' },
+      { rootMargin: '250px' },
     );
     io.observe(canvas);
   } else if (typeof window !== 'undefined') {

@@ -105,6 +105,23 @@
   --dot-faint: radial-gradient(circle at 12px 12px, rgb(217 217 217 / 0.14) 0 1px, transparent 1.6px);
 }
 
+/* Firefox and modern standard browsers */
+html {
+  scrollbar-width: none;
+}
+
+/* Older IE and Edge */
+body {
+  -ms-overflow-style: none;
+}
+
+/* Chrome, Safari, and Opera */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+
 /* --------------------------------------------------------------------------
    Reset
    -------------------------------------------------------------------------- */
@@ -315,6 +332,14 @@ ol {
   font-size: var(--fs-h2-home);
   line-height: var(--lh-h2-home);
   letter-spacing: -0.028em;
+}
+
+.t-h2-press {
+  font-size: var(--fs-h2-home);
+  line-height: var(--lh-h2-home);
+  letter-spacing: -0.028em;
+  margin-top: 14px;
+  margin-bottom: 14px;
 }
 
 .t-h2-page {

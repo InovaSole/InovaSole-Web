@@ -35,8 +35,9 @@
    -------------------------------------------------------------------------- */
 
 .site-header {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
+  background-color: var(--bg-darker);
   z-index: 60;
 }
 
@@ -44,7 +45,8 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-top: 22px;
+  padding-top: 10px;
+  padding-bottom: 10px;
 }
 
 .wordmark {
@@ -170,18 +172,17 @@ body.is-menu-open {
   background-size: var(--dot-size);
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: menu-in 0.32s var(--ease) both;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.32s var(--ease), transform 0.32s var(--ease);
+  will-change: opacity, transform;
 }
 
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.mobile-menu.is-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
 }
 
 .mobile-menu__nav {
@@ -372,6 +373,7 @@ body.is-menu-open {
 @media (min-width: 768px) {
   .site-header__inner {
     padding-top: 30px;
+    padding-bottom: 40px;
   }
 
   .brand-mark {
