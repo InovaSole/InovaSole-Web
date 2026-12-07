@@ -256,6 +256,7 @@
   font-size: var(--fs-stat);
   line-height: var(--lh-stat);
   letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 

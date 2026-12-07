@@ -38,7 +38,8 @@ if (hero) {
   let scrollBound = false;
   let inView = true;
   let currentP = 0;
-  let frameId = 0;
+  let scrollFrameId = 0;
+  let resizeFrameId = 0;
   let idleId = 0;
   let warmRequested = false;
   let loaded = document.readyState === "complete";
@@ -122,9 +123,13 @@ if (hero) {
     hero.classList.add("hero--static");
     unbindScroll();
     currentP = 0;
-    if (frameId) {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
+    if (scrollFrameId) {
+      cancelAnimationFrame(scrollFrameId);
+      scrollFrameId = 0;
+    }
+    if (resizeFrameId) {
+      cancelAnimationFrame(resizeFrameId);
+      resizeFrameId = 0;
     }
   }
 
@@ -140,9 +145,9 @@ if (hero) {
 
   function onScroll() {
     warmInit();
-    if (frameId) return;
-    frameId = requestAnimationFrame(() => {
-      frameId = 0;
+    if (scrollFrameId) return;
+    scrollFrameId = requestAnimationFrame(() => {
+      scrollFrameId = 0;
       computeProgress();
     });
   }
@@ -151,7 +156,7 @@ if (hero) {
     if (!isPinned()) return;
     const p = readProgress();
 
-    if (Math.abs(p - currentP) > 0.0004) {
+    if (Math.abs(p - currentP) > 0.0004 || ((p === 0 || p === 1) && p !== currentP)) {
       currentP = p;
       if (insole) insole.setProgress(modelProgress(p));
     }
@@ -309,9 +314,9 @@ if (hero) {
   /* --------------------------------------------------------------- viewport */
 
   function onResize() {
-    if (frameId) return;
-    frameId = requestAnimationFrame(() => {
-      frameId = 0;
+    if (resizeFrameId) return;
+    resizeFrameId = requestAnimationFrame(() => {
+      resizeFrameId = 0;
       if (!isPinned()) return;
       placeMedia();
       computeProgress();
@@ -420,9 +425,13 @@ if (hero) {
     disposeInsole();
     if (canvas) canvas.hidden = true;
     if (poster) poster.style.opacity = "1";
-    if (frameId) {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
+    if (scrollFrameId) {
+      cancelAnimationFrame(scrollFrameId);
+      scrollFrameId = 0;
+    }
+    if (resizeFrameId) {
+      cancelAnimationFrame(resizeFrameId);
+      resizeFrameId = 0;
     }
   }
 
